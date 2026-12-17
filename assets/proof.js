@@ -158,10 +158,29 @@
     var practice = ev.target.closest('[data-practice-link]');
     if (practice && !current) {
       ev.preventDefault();
+      if (transitioning) return;
       savedPractice = practice.getAttribute('data-practice-link');
       history.pushState({}, '', '#collection-' + savedPractice);
       var target = document.getElementById('collection-' + savedPractice);
-      if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      if (!target) return;
+      var chapter = practice.closest('.chapter');
+      if (reduced || !chapter) { target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
+      transitioning = true;
+      var section = document.getElementById('practices');
+      section.querySelectorAll('.chapter').forEach(function (ch) {
+        ch.classList.toggle('is-selected', ch === chapter);
+      });
+      section.classList.add('is-leaving');
+      setTimeout(function () {
+        target.scrollIntoView({ behavior: 'instant' });
+        armReveals(target);
+        onScroll();
+        setTimeout(function () {
+          section.classList.remove('is-leaving');
+          section.querySelectorAll('.chapter').forEach(function (ch) { ch.classList.remove('is-selected'); });
+          transitioning = false;
+        }, 120);
+      }, 680);
       return;
     }
     var home = ev.target.closest('[data-home]');
@@ -194,6 +213,17 @@
 
   /* ---------- FAQ: one open, smooth height ---------- */
   document.querySelectorAll('.faq').forEach(function (faq) {
+    var summary = faq.querySelector('summary');
+    if (summary) summary.addEventListener('click', function (ev) {
+      if (!faq.open || reduced) return;
+      ev.preventDefault();
+      var body = faq.querySelector('.faq__body');
+      var anim = body.animate(
+        [{ height: body.scrollHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+        { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }
+      );
+      anim.onfinish = function () { faq.open = false; };
+    });
     faq.addEventListener('toggle', function () {
       if (!faq.open) return;
       var scene = faq.closest('[data-scene]');
@@ -224,6 +254,11 @@
     var hash = location.hash.replace('#', '');
     if (slugs.indexOf(hash) !== -1 && hash !== current) openFilm(hash, null, false);
     else if (current) closeFilm(false);
+    else if (hash.indexOf('collection-') === 0) {
+      savedPractice = hash.replace('collection-', '');
+      var target = document.getElementById(hash);
+      if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }
   });
 
   /* ---------- scroll: progress, drift, process, spy ---------- */
@@ -240,21 +275,16 @@
       });
       var max = document.documentElement.scrollHeight - window.innerHeight;
       if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
-      if (!reduced) {
-        document.querySelectorAll('[data-drift]').forEach(function (el) {
-          if (el.offsetParent === null && !el.closest('.opening')) return;
-          var r = el.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight) return;
-          var amt = parseFloat(el.getAttribute('data-drift')) || 14;
-          el.style.transform = 'translateY(' + (((r.top + r.height / 2) / window.innerHeight - 0.5) * amt * -1).toFixed(1) + 'px)';
-        });
-      }
       document.querySelectorAll('[data-process]').forEach(function (proc) {
         if (proc.offsetParent === null) return;
         var r = proc.getBoundingClientRect();
         var p = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - r.top) / Math.max(1, r.height)));
         var fill = proc.querySelector('[data-process-fill]');
         if (fill) fill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+        var steps = proc.querySelectorAll('.process__steps li');
+        steps.forEach(function (li, i) {
+          li.classList.toggle('is-active', p >= (i + 0.35) / steps.length);
+        });
       });
       if (!current && currentLabel) {
         var label = 'Opening';

@@ -50,7 +50,7 @@ export function proofPageHtml({ esc, wa, SITE }) {
   /* ---------- Phase 03: typographic collection rows ---------- */
   const row = s => {
     const p = practice(s.practice);
-    return `<a class="row" href="#${s.slug}" data-open="${s.slug}" data-row="${s.slug}"
+    return `<a class="row" data-rv="row" href="#${s.slug}" data-open="${s.slug}" data-row="${s.slug}"
 aria-label="Enter the ${esc(s.title)} film">
 <span class="row__img" data-rv="mask">${img(IMG[s.slug][0], s.title)}</span>
 <span class="row__num" aria-hidden="true">${num(s)}</span>
@@ -112,7 +112,6 @@ aria-label="Explore ${esc(p.title)} services">
 ${eyebrow(`${p.num} · ${p.title} — Service ${num(s)} of 08`, true)}
 <h2 class="film__title" id="scene-${s.slug}-title" tabindex="-1">${words(s.title)}</h2>
 <p class="film__outcome" data-rv="rise">${esc(o.outcome)}</p>
-${MOTIF[s.slug]}
 <div class="film__open-foot" data-rv="rise">
 <a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to start a project: ' + s.title + '.')}" target="_blank" rel="noopener">Start a Project ${arrow}</a>
 <a class="btn btn--ghost-light" href="https://www.apex-bee.com.ng/services/${s.slug}/">Official service page</a>
@@ -239,12 +238,11 @@ ${related.length ? `<p class="eyebrow eyebrow--gold">Often combined with</p>
 <!-- Phase 01: opening -->
 <section class="opening" id="opening">
 <span class="opening__line" aria-hidden="true"></span>
-<div class="opening__strips" aria-hidden="true">
-${PRACTICES.map((p, i) => `<figure class="opening__strip opening__strip--${i + 1}" data-drift="${(i + 1) * 10}">${img(PRACTICE_IMG[p.key], '', '', i === 0)}<figcaption>${p.num} · ${p.title}</figcaption></figure>`).join('')}
-</div>
+<figure class="opening__photo" data-rv="mask">${img('strategy.jpg', 'Strategy session at Apex Bee', '', true)}</figure>
 <div class="wrap opening__inner">
 <p class="opening__logo"><img src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="84" height="75"></p>
 <p class="opening__brand">${words('APEX BEE')}</p>
+<span class="opening__rule" aria-hidden="true"></span>
 <h1 class="opening__title"><span class="opening__proof">${words('PROOF')}</span><span class="opening__of">${words('OF SERVICE')}</span></h1>
 <p class="opening__headline">Eight services. Three practices. <em>One accountable team.</em></p>
 <p class="opening__lead">An interactive motion-graphics film of what Apex Bee actually does — directed scene by scene, controlled by you.</p>

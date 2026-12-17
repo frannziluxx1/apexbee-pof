@@ -45,5 +45,6 @@ writeFileSync(join('dist', 'index.html'), html);
 cpSync('assets/proof.css', join('dist', 'assets', 'proof.css'));
 cpSync('assets/proof.js', join('dist', 'assets', 'proof.js'));
 cpSync('assets/brand/logo-symbol-light.svg', join('dist', 'assets', 'brand', 'logo-symbol-light.svg'));
+cpSync('assets/brand/logo-symbol.svg', join('dist', 'assets', 'brand', 'logo-symbol.svg'));
 cpSync('assets/brand/favicon.svg', join('dist', 'assets', 'brand', 'favicon.svg'));
 console.log(`Built APEX BEE PROOF OF SERVICE (${SERVICES.length} service scenes) into dist/`);

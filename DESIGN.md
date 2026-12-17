@@ -55,3 +55,22 @@ markers, selection states), never the dominant field.
 - Transform/opacity/clip-path only; lazy images outside the active scene;
   `prefers-reduced-motion` disables the film and shows everything settled.
 - Mobile is recomposed vertically, not shrunk; tap replaces hover.
+
+## Approved editorial system (17 Dec 2026)
+
+Fixed art direction supersedes the earlier black opening: warm ivory
+#F5F1E8, near-black #111111, secondary #EAE5DA, champagne gold #B89A5A
+sparingly; editorial serif headlines, clean sans support; 1440px max,
+80/48/22px padding, 112/76/56px section spacing; square corners; no
+gradients, glass, pills, cards or decorative objects. Header 76/64px,
+ivory on the collection, black inside a film. Opening is ivory with the
+headline left and one dominant photograph right.
+
+Motion is restrained and purposeful: interface 180–280ms, text
+450–750ms, images 650–1000ms, scenes 650–900ms, stagger 60–100ms.
+Masked line reveals, image-mask expansion, gold line draw, practice
+transition (selected title moves, others leave), numbers-then-titles
+collection reveal, FLIP service expansion with reverse Back, sequential
+process activation, smooth FAQ. No constant floating, spinning,
+bouncing, particles, excessive parallax or scroll hijacking.
+Reduced motion shows everything settled; mobile uses shorter distances.
