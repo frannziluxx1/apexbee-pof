@@ -1,16 +1,15 @@
-// APEX BEE PROOF OF SERVICE — standalone interactive motion-graphics experience.
-// Service photography is served from the official Apex Bee website
-// (self-hosted, licensed — see README); official service/solution pages link there too.
-// Every word of service content comes from data.mjs / solutions.mjs, the same
-// source that generates the live service pages. Nothing is invented here:
-// this file only arranges that content as scenes.
+// APEX BEE PROOF OF SERVICE — standalone interactive motion-graphics film.
+// Markup for: opening sequence, three practice chapters, a typographic
+// service collection with a sticky image stage, and eight individually
+// art-directed service films (chapters A–K). Every word of service content
+// comes from data.mjs / solutions.mjs, mirroring the official Apex Bee
+// service pages — the single source of truth. Nothing is invented.
+// Photography is served from the official Apex Bee website (self-hosted,
+// licensed); official service/solution pages link there too.
 import { PRACTICES, SERVICES, SERVICE_OUTCOMES, PRACTICE_DETAIL } from './data.mjs';
 import { SOLUTIONS } from './solutions.mjs';
-import { icon, PRACTICE_ICONS, SERVICE_ICONS } from './icons.mjs';
 
-// Three self-hosted, licensed images per service (see IMAGES.md): hero,
-// deliverables and process/CTA compositions.
-const PROOF_IMG = {
+const IMG = {
   'brand-strategy-identity': ['branding.jpg', 'strategy.jpg', 'about-2.jpg'],
   'business-growth-consulting': ['consulting.jpg', 'strategy.jpg', 'process.jpg'],
   'ui-ux-product-design': ['uiux.jpg', 'about-3.jpg', 'hero-4.jpg'],
@@ -21,182 +20,276 @@ const PROOF_IMG = {
   'content-media-production': ['media-production.jpg', 'about-1.jpg', 'article-3.jpg']
 };
 const PRACTICE_IMG = { strategy: 'branding.jpg', technology: 'software.jpg', media: 'media-production.jpg' };
+const IMG_BASE = 'https://www.apex-bee.com.ng/assets/img/';
+
+// Per-service graphic motif: designed shapes, never fake UI or claims.
+const MOTIF = {
+  'brand-strategy-identity': '<span class="motif motif--identity" aria-hidden="true"><i>Aa</i><i></i><i></i><i></i><i></i><i></i></span>',
+  'business-growth-consulting': '<span class="motif motif--grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
+  'ui-ux-product-design': '<span class="motif motif--frames" aria-hidden="true"><i></i><i></i><i></i></span>',
+  'web-ecommerce-development': '<span class="motif motif--browser" aria-hidden="true"><i></i><i></i><i></i></span>',
+  'software-product-engineering': '<span class="motif motif--layers" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+  'ai-automation-integration': '<span class="motif motif--path" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+  'messaging-social-commerce': '<span class="motif motif--chat" aria-hidden="true"><i></i><i></i><i></i></span>',
+  'content-media-production': '<span class="motif motif--film" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'
+};
 
 export function proofPageHtml({ esc, wa, SITE }) {
   const num = s => String(SERVICES.indexOf(s) + 1).padStart(2, '0');
   const practice = key => PRACTICES.find(p => p.key === key);
   const img = (file, alt, cls = '', eager = false) =>
-    `<img src="https://www.apex-bee.com.ng/assets/img/${file}" alt="${esc(alt)}" width="1200" height="800"${cls ? ` class="${cls}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
-  const arrow = '<svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
-  const arrowUR = '<svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M9 6h9v9"/></svg>';
+    `<img src="${IMG_BASE}${file}" alt="${esc(alt)}" width="1200" height="800"${cls ? ` class="${cls}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+  const arrow = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+  const arrowBack = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>';
+  const arrowUR = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M9 6h9v9"/></svg>';
+  // Masked kinetic words: each word rises through its own clip.
+  const words = text => text.split(' ').map((w, i) =>
+    `<span class="w" style="--i:${i}"><span>${esc(w)}</span></span>`).join(' ');
+  const eyebrow = (text, gold = false) => `<p class="eyebrow${gold ? ' eyebrow--gold' : ''}" data-rv="slide">${esc(text)}</p>`;
 
-  const selector = s => {
+  /* ---------- Phase 03: typographic collection rows ---------- */
+  const row = s => {
     const p = practice(s.practice);
-    return `<a class="pf-select rv" href="#${s.slug}" data-open="${s.slug}" aria-label="Open the ${esc(s.title)} presentation">
-<span class="pf-select__media">${img(PROOF_IMG[s.slug][0], s.title)}<span class="pf-select__shade" aria-hidden="true"></span>
-<span class="pf-select__num" aria-hidden="true">${num(s)}</span>
-<span class="pf-select__open" aria-hidden="true">Enter scene ${arrowUR}</span></span>
-<span class="pf-select__body"><span class="pf-select__meta">${icon(SERVICE_ICONS[s.slug])}${p.num} · ${p.title} — Service ${num(s)} of 08</span>
-<span class="pf-select__title">${esc(s.title)}</span>
-<span class="pf-select__outcome">${esc(SERVICE_OUTCOMES[s.slug].outcome)}</span>
-<span class="pf-select__short">${esc(s.short)}</span></span></a>`;
+    return `<a class="row" href="#${s.slug}" data-open="${s.slug}" data-row="${s.slug}"
+aria-label="Enter the ${esc(s.title)} film">
+<span class="row__img" data-rv="mask">${img(IMG[s.slug][0], s.title)}</span>
+<span class="row__num" aria-hidden="true">${num(s)}</span>
+<span class="row__main"><span class="row__meta">${p.num} · ${p.title}</span>
+<span class="row__title" data-rv="lines">${words(s.title)}</span>
+<span class="row__outcome">${esc(SERVICE_OUTCOMES[s.slug].outcome)}</span></span>
+<span class="row__go" aria-hidden="true"><span>Enter film</span>${arrowUR}</span></a>`;
+  };
+  const collectionGroup = p => {
+    const svcs = SERVICES.filter(s => s.practice === p.key);
+    const d = PRACTICE_DETAIL[p.key];
+    return `<section class="collection collection--${p.key}" id="collection-${p.key}" data-practice-section="${p.key}" aria-labelledby="collection-${p.key}-title">
+<div class="wrap">
+<div class="collection__head"><p class="collection__ghost" aria-hidden="true" data-drift="18">${p.num}</p>
+${eyebrow(`Practice ${p.num} — ${p.title}`, p.key === 'technology')}
+<h2 class="collection__title" id="collection-${p.key}-title" data-rv="lines">${words(d.outcome)}</h2>
+<p class="collection__lead" data-rv="rise">${esc(d.statement)}</p></div>
+<div class="collection__body">
+<div class="rows">${svcs.map(row).join('')}</div>
+<aside class="stage" aria-hidden="true"><div class="stage__frame">
+${svcs.map((s, i) => `<figure class="stage__img${i === 0 ? ' is-on' : ''}" data-stage-img="${s.slug}">${img(IMG[s.slug][0], '')}<figcaption><span>${num(s)}</span>${esc(s.title)}</figcaption></figure>`).join('')}
+</div><p class="stage__hint">Hover a title — select to enter its film</p></aside>
+</div></div></section>`;
   };
 
-  const practiceBlock = p => {
+  /* ---------- Phase 02: practice chapters ---------- */
+  const practiceChapter = p => {
     const d = PRACTICE_DETAIL[p.key];
     const svcs = SERVICES.filter(s => s.practice === p.key);
-    return `<section class="pf-practice pf-practice--${p.key}" id="practice-${p.key}" data-practice-section="${p.key}" aria-labelledby="practice-${p.key}-title">
-<div class="pf-wrap">
-<div class="pf-practice__head rv"><p class="pf-practice__bignum" aria-hidden="true">${p.num}</p>
-<div><p class="pf-eyebrow">${icon(PRACTICE_ICONS[p.key])} Practice ${p.num} — ${p.title}</p>
-<h2 id="practice-${p.key}-title">${esc(d.outcome)}</h2><p class="pf-lead">${esc(d.statement)}</p></div></div>
-<div class="pf-select-grid pf-select-grid--${p.key}">${svcs.map(selector).join('')}</div>
-</div></section>`;
+    return `<a class="chapter chapter--${p.key}" href="#collection-${p.key}" data-practice-link="${p.key}"
+aria-label="Explore ${esc(p.title)} services">
+<span class="chapter__media" data-rv="mask">${img(PRACTICE_IMG[p.key], p.title)}</span>
+<span class="chapter__num" aria-hidden="true">${p.num}</span>
+<span class="chapter__body"><span class="chapter__kicker">Practice ${p.num}</span>
+<span class="chapter__title" data-rv="lines">${words(p.title)}</span>
+<span class="chapter__outcome">${esc(d.outcome)}</span>
+<span class="chapter__services">${svcs.map(s => `<span>${num(s)} ${esc(s.title)}</span>`).join('')}</span>
+<span class="chapter__go">Explore the practice ${arrow}</span></span></a>`;
   };
 
+  /* ---------- Phase 04: individual service films ---------- */
   const scene = s => {
     const p = practice(s.practice);
     const o = SERVICE_OUTCOMES[s.slug];
-    const [heroImg, midImg, endImg] = PROOF_IMG[s.slug];
+    const [heroImg, midImg, endImg] = IMG[s.slug];
     const idx = SERVICES.indexOf(s);
     const prev = SERVICES[(idx + SERVICES.length - 1) % SERVICES.length];
     const next = SERVICES[(idx + 1) % SERVICES.length];
     const related = SERVICES.filter(x => x.practice === s.practice && x.slug !== s.slug);
     const sols = SOLUTIONS.filter(x => x.service === s.slug);
-    const words = s.title.split(' ');
-    return `<article class="pf-scene pf-scene--v${idx + 1} pf-scene--${p.key}" id="scene-${s.slug}" data-scene="${s.slug}" aria-labelledby="scene-${s.slug}-title" hidden>
-<div class="pf-scene__hero">
-<div class="pf-scene__media" data-parallax-wrap>${img(heroImg, s.title, 'pf-scene__img', false)}<span class="pf-scene__scrim" aria-hidden="true"></span>
-<span class="pf-scene__ghost" aria-hidden="true">${num(s)}</span></div>
-<div class="pf-wrap pf-scene__hero-inner">
-<a class="pf-back" href="#all-services" data-back>${arrow.replace('M4 12h15M13 6l6 6-6 6', 'M20 12H5M11 6l-6 6 6 6')} All services</a>
-<p class="pf-eyebrow pf-eyebrow--gold rv">${icon(SERVICE_ICONS[s.slug])} ${p.num} · ${p.title} — Service ${num(s)} of 08</p>
-<h2 class="pf-scene__title" id="scene-${s.slug}-title" tabindex="-1">${words.map((w, i) => `<span class="pf-word" style="--i:${i}"><span>${esc(w)}</span></span>`).join(' ')}</h2>
-<p class="pf-scene__outcome rv">${esc(o.outcome)}</p>
-<p class="pf-scene__intro rv">${esc(s.intro)}</p>
-<div class="pf-actions rv"><a class="pf-btn pf-btn--gold" href="${wa('Hello Apex Bee, I would like to start a project: ' + s.title + '.')}" target="_blank" rel="noopener">Start a Project ${arrow}</a>
-<a class="pf-btn pf-btn--ghost-light" href="https://www.apex-bee.com.ng/services/${s.slug}/">Official service page</a></div>
-<dl class="pf-meta rv">
+    return `<article class="film film--v${idx + 1} film--${p.key}" id="scene-${s.slug}" data-scene="${s.slug}" aria-labelledby="scene-${s.slug}-title" hidden>
+
+<!-- Chapter A: introduction -->
+<header class="film__open">
+<div class="film__open-media" data-rv="mask-hero">${img(heroImg, s.title, 'film__open-img')}<span class="film__scrim" aria-hidden="true"></span></div>
+<p class="film__ghost" aria-hidden="true" data-drift="24">${num(s)}</p>
+<div class="wrap film__open-inner">
+<a class="back" href="#collection-${p.key}" data-back>${arrowBack} All services</a>
+${eyebrow(`${p.num} · ${p.title} — Service ${num(s)} of 08`, true)}
+<h2 class="film__title" id="scene-${s.slug}-title" tabindex="-1">${words(s.title)}</h2>
+<p class="film__outcome" data-rv="rise">${esc(o.outcome)}</p>
+${MOTIF[s.slug]}
+<div class="film__open-foot" data-rv="rise">
+<a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to start a project: ' + s.title + '.')}" target="_blank" rel="noopener">Start a Project ${arrow}</a>
+<a class="btn btn--ghost-light" href="https://www.apex-bee.com.ng/services/${s.slug}/">Official service page</a>
+<span class="film__scrollcue" aria-hidden="true">Scroll — the film continues ↓</span></div>
+</div></header>
+
+<!-- Chapter B: what the service is -->
+<section class="chap chap--cream chap--what"><div class="wrap chap__split">
+<div>${eyebrow('Chapter B — What this service is')}
+<p class="chap__big" data-rv="lines">${words(s.intro)}</p>
+<dl class="film__meta" data-rv="rise">
 <div><dt>Practice</dt><dd>${p.title}</dd></div>
 <div><dt>Timeline</dt><dd>${esc(s.timeline)}</dd></div>
 <div><dt>Quote</dt><dd>Confirmed in writing after scoping</dd></div>
-<div><dt>Engagement</dt><dd>Scope agreed in writing</dd></div></dl>
-</div></div>
-
-<section class="pf-block pf-block--cream"><div class="pf-wrap">
-<p class="pf-eyebrow rv">01 · What we do</p><h3 class="pf-h rv">The work, <em>defined.</em></h3>
-<div class="pf-chips">${s.capabilities.map((c, i) => `<span class="pf-chip rv" style="--i:${i}">${esc(c)}</span>`).join('')}</div>
-<div class="pf-split">
-<div class="rv"><p class="pf-eyebrow">02 · Who needs it</p><h3 class="pf-h pf-h--sm">Built for <em>these situations.</em></h3>
-<ul class="pf-list">${s.who.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
-<div class="rv"><p class="pf-eyebrow">03 · The problem</p><h3 class="pf-h pf-h--sm">What this <em>solves.</em></h3>
-<ul class="pf-list pf-list--problem">${s.problems.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
-</div></div></section>
-
-<section class="pf-block pf-block--dark"><div class="pf-wrap pf-split pf-split--media">
-<div class="pf-media-stack rv" data-parallax-wrap>${img(midImg, s.title + ' at Apex Bee', 'pf-media-stack__main')}
-<span class="pf-media-stack__tag" aria-hidden="true">${num(s)} / 08</span></div>
-<div><p class="pf-eyebrow pf-eyebrow--gold rv">04 · Why it matters</p>
-<h3 class="pf-h rv">The business <em>case.</em></h3>
-<p class="pf-big rv">${esc(o.why)}</p>
-<p class="pf-expect rv"><strong>What to expect.</strong> ${esc(o.expect)}</p></div>
+<div><dt>Engagement</dt><dd>Scope agreed in writing</dd></div></dl></div>
+<figure class="chap__figure" data-rv="mask">${img(midImg, s.title + ' at Apex Bee')}<figcaption>${num(s)} / 08 — ${esc(s.title)}</figcaption></figure>
 </div></section>
 
-<section class="pf-block pf-block--cream"><div class="pf-wrap">
-<p class="pf-eyebrow rv">05 · What you receive</p><h3 class="pf-h rv">Deliverables, <em>in writing.</em></h3>
-<ol class="pf-deliverables">${s.deliverables.map((d, i) => `<li class="rv" style="--i:${i}"><span class="pf-deliverables__num">${String(i + 1).padStart(2, '0')}</span><span>${esc(d)}</span></li>`).join('')}</ol>
+<!-- Chapter C: what it covers -->
+<section class="chap chap--dark chap--covers"><div class="wrap">
+${eyebrow('Chapter C — What it covers', true)}
+<h3 class="chap__h" data-rv="lines">${words('The work, defined.')}</h3>
+<ol class="covers">${s.capabilities.map((c, i) => `<li data-rv="slide" style="--i:${i}"><span class="covers__num">${String(i + 1).padStart(2, '0')}</span><span class="covers__label">${esc(c)}</span><span class="covers__line" aria-hidden="true"></span></li>`).join('')}</ol>
 </div></section>
 
-<section class="pf-block pf-block--dark"><div class="pf-wrap">
-<p class="pf-eyebrow pf-eyebrow--gold rv">06 · How we approach it</p><h3 class="pf-h rv">A process you <em>can follow.</em></h3>
-<ol class="pf-process">${s.process.map(([t, d], i) => `<li class="rv" style="--i:${i}"><span class="pf-process__num">0${i + 1}</span><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('')}</ol>
-<div class="pf-split pf-split--media pf-split--flip">
-<div><p class="pf-eyebrow pf-eyebrow--gold rv">07 · How to get started</p>
-<p class="pf-big rv">Tell us the goal, timeline and budget range. We reply with honest next steps — including if a smaller scope serves you better.</p>
-<p class="rv"><strong>Timeline:</strong> ${esc(s.timeline)}<br><strong>Quote:</strong> confirmed in writing after scoping. Message us on WhatsApp to start.</p>
-<div class="pf-actions rv"><a class="pf-btn pf-btn--gold" href="${wa('Hello Apex Bee, I would like to discuss ' + s.title + '.')}" target="_blank" rel="noopener">Enquire on WhatsApp ${arrow}</a>
-<a class="pf-btn pf-btn--ghost-light" href="${wa('Hello Apex Bee, I would like to book a consultation about ' + s.title + '.')}" target="_blank" rel="noopener">Book a consultation</a></div></div>
-<div class="pf-media-stack rv" data-parallax-wrap>${img(endImg, s.title + ' — Apex Bee', 'pf-media-stack__main')}</div>
-</div></div></section>
+<!-- Chapter D: problems to solution -->
+<section class="chap chap--cream chap--problems"><div class="wrap">
+${eyebrow('Chapter D — The problems we solve')}
+<h3 class="chap__h" data-rv="lines">${words('What this solves.')}</h3>
+<ul class="problems">${s.problems.map((w, i) => `<li data-rv="slide" style="--i:${i}"><span class="problems__x" aria-hidden="true">×</span>${esc(w)}</li>`).join('')}</ul>
+<p class="problems__turn" data-rv="rise"><span aria-hidden="true">→</span> ${esc(o.outcome)}</p>
+</div></section>
 
-${sols.length ? `<section class="pf-block pf-block--cream"><div class="pf-wrap">
-<p class="pf-eyebrow rv">Solutions</p><h3 class="pf-h rv">Focused ways to <em>apply this.</em></h3>
-<div class="pf-sol-grid">${sols.map(x => `<a class="pf-sol rv" href="https://www.apex-bee.com.ng/solutions/${x.slug}/"><strong>${esc(x.title)}</strong><span>${esc(x.short)}</span><span class="pf-sol__go">Explore ${arrow}</span></a>`).join('')}</div>
+<!-- Chapter E: who needs it -->
+<section class="chap chap--dark chap--who"><div class="wrap">
+${eyebrow('Chapter E — Who needs this service', true)}
+<h3 class="chap__h" data-rv="lines">${words('Built for these situations.')}</h3>
+<ol class="who">${s.who.map((w, i) => `<li data-rv="rise" style="--i:${i}"><span class="who__num" aria-hidden="true">0${i + 1}</span><p>${esc(w)}</p></li>`).join('')}</ol>
+</div></section>
+
+<!-- Chapter F: business value -->
+<section class="chap chap--cream chap--value"><div class="wrap">
+${eyebrow('Chapter F — Business value')}
+<p class="value__statement" data-rv="lines">${words(o.why)}</p>
+<p class="value__expect" data-rv="rise"><strong>What to expect.</strong> ${esc(o.expect)}</p>
+</div></section>
+
+<!-- Chapter G: deliverables -->
+<section class="chap chap--dark chap--deliver"><div class="wrap">
+${eyebrow('Chapter G — What you get', true)}
+<h3 class="chap__h" data-rv="lines">${words('Deliverables, in writing.')}</h3>
+<ol class="deliver">${s.deliverables.map((d, i) => `<li data-rv="slide" style="--i:${i}"><span class="deliver__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${esc(d)}</span></li>`).join('')}</ol>
+</div></section>
+
+<!-- Chapter H: process -->
+<section class="chap chap--cream chap--process"><div class="wrap">
+${eyebrow('Chapter H — How we work')}
+<h3 class="chap__h" data-rv="lines">${words('A process you can follow.')}</h3>
+<div class="process" data-process><span class="process__track" aria-hidden="true"><span class="process__fill" data-process-fill></span></span>
+<ol class="process__steps">${s.process.map(([t, d], i) => `<li data-rv="rise" style="--i:${i}"><span class="process__num" aria-hidden="true">0${i + 1}</span><strong>${esc(t)}</strong><p>${esc(d)}</p></li>`).join('')}</ol></div>
+</div></section>
+
+${sols.length ? `<!-- Chapter I: solutions -->
+<section class="chap chap--cream chap--solutions"><div class="wrap">
+${eyebrow('Chapter I — Solutions & specialisations')}
+<h3 class="chap__h" data-rv="lines">${words('Focused ways to apply this.')}</h3>
+<div class="solutions">${sols.map((x, i) => `<a class="solution" href="https://www.apex-bee.com.ng/solutions/${x.slug}/" data-rv="slide" style="--i:${i}"><span class="solution__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="solution__body"><strong>${esc(x.title)}</strong><span>${esc(x.short)}</span></span>${arrowUR}</a>`).join('')}</div>
 </div></section>` : ''}
 
-<section class="pf-block pf-block--cream pf-block--tight-top"><div class="pf-wrap">
-<p class="pf-eyebrow rv">FAQ</p><h3 class="pf-h rv">Common <em>questions.</em></h3>
-<div class="pf-faqs">${s.faqs.map(([q, a]) => `<details class="pf-faq rv"><summary><span>${esc(q)}</span><span class="pf-faq__chev" aria-hidden="true"><svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div><p>${esc(a)}</p></div></details>`).join('')}</div>
+<!-- Chapter J: FAQ -->
+<section class="chap chap--cream chap--faq"><div class="wrap">
+${eyebrow('Chapter J — Frequently asked questions')}
+<h3 class="chap__h" data-rv="lines">${words('Common questions.')}</h3>
+<div class="faqs">${s.faqs.map(([q, a]) => `<details class="faq" data-rv="rise"><summary><span>${esc(q)}</span><span class="faq__chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary><div class="faq__body"><p>${esc(a)}</p></div></details>`).join('')}</div>
 </div></section>
 
-<nav class="pf-scene-nav" aria-label="More services"><div class="pf-wrap">
-${related.length ? `<p class="pf-eyebrow pf-eyebrow--gold">Often combined with</p>
-<div class="pf-related">${related.map(r => `<a class="pf-related__item" href="#${r.slug}" data-open="${r.slug}"><span class="pf-related__num">${num(r)}</span><span><strong>${esc(r.title)}</strong><small>${esc(SERVICE_OUTCOMES[r.slug].outcome)}</small></span>${arrowUR}</a>`).join('')}</div>` : ''}
-<div class="pf-prevnext">
-<a class="pf-prevnext__btn" href="#${prev.slug}" data-open="${prev.slug}"><small>Previous service</small><strong>${num(prev)} · ${esc(prev.title)}</strong></a>
-<a class="pf-prevnext__btn pf-prevnext__btn--back" href="#all-services" data-back><small>Return to</small><strong>All eight services</strong></a>
-<a class="pf-prevnext__btn pf-prevnext__btn--next" href="#${next.slug}" data-open="${next.slug}"><small>Next service</small><strong>${num(next)} · ${esc(next.title)}</strong></a>
+<!-- Chapter K: CTA -->
+<section class="chap chap--cta"><div class="cta__media" data-rv="mask">${img(endImg, s.title + ' — Apex Bee')}<span class="film__scrim" aria-hidden="true"></span></div>
+<div class="wrap cta__inner">
+${eyebrow('Chapter K — Start here', true)}
+<h3 class="cta__title" data-rv="lines">${words('Tell us the goal.')}</h3>
+<p class="cta__lead" data-rv="rise">Tell us the goal, timeline and budget range. We reply with honest next steps — including if a smaller scope serves you better. <strong>Timeline:</strong> ${esc(s.timeline)} <strong>Quote:</strong> confirmed in writing after scoping.</p>
+<div class="cta__actions" data-rv="rise">
+<a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to discuss ' + s.title + '.')}" target="_blank" rel="noopener">Enquire on WhatsApp ${arrow}</a>
+<a class="btn btn--ghost-light" href="${wa('Hello Apex Bee, I would like to book a consultation about ' + s.title + '.')}" target="_blank" rel="noopener">Book a consultation</a></div>
+<span class="cta__rule" aria-hidden="true" data-rv="draw"></span>
+</div></section>
+
+<nav class="film__nav" aria-label="More services"><div class="wrap">
+${related.length ? `<p class="eyebrow eyebrow--gold">Often combined with</p>
+<div class="related">${related.map(r => `<a class="related__item" href="#${r.slug}" data-open="${r.slug}"><span class="related__num">${num(r)}</span><span><strong>${esc(r.title)}</strong><small>${esc(SERVICE_OUTCOMES[r.slug].outcome)}</small></span>${arrowUR}</a>`).join('')}</div>` : ''}
+<div class="prevnext">
+<a class="prevnext__btn" href="#${prev.slug}" data-open="${prev.slug}"><small>← Previous film</small><strong>${num(prev)} · ${esc(prev.title)}</strong></a>
+<a class="prevnext__btn prevnext__btn--back" href="#collection-${p.key}" data-back><small>Return to</small><strong>All eight services</strong></a>
+<a class="prevnext__btn prevnext__btn--next" href="#${next.slug}" data-open="${next.slug}"><small>Next film →</small><strong>${num(next)} · ${esc(next.title)}</strong></a>
 </div></div></nav>
 </article>`;
   };
 
-  return `<noscript><style>.pf-scene[hidden]{display:block!important}.pf-wipe,.pf-progress{display:none}</style></noscript>
-<a class="pf-skip" href="#all-services">Skip to all services</a>
-<div class="pf-progress" aria-hidden="true"><span data-progress></span></div>
-<header class="pf-header">
-<a class="pf-brand" href="/" data-home aria-label="APEX BEE PROOF OF SERVICE — back to the opening">
-<img class="pf-brand__logo" src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="52" height="46">
-<span class="pf-brand__title">APEX BEE <span>PROOF OF SERVICE</span></span></a>
-<nav class="pf-header__nav" aria-label="Practices">
-${PRACTICES.map(p => `<a href="#practice-${p.key}" data-practice-link="${p.key}"><span>${p.num}</span> ${p.title}</a>`).join('')}
-</nav>
-<div class="pf-header__actions">
-<a class="pf-header__all" href="#all-services" data-back>All services</a>
-<a class="pf-btn pf-btn--gold pf-btn--sm" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Enquire</a>
-</div></header>
+  return `<noscript><style>.film[hidden]{display:block!important}.transition,.progress{display:none}[data-rv]{opacity:1!important;transform:none!important;clip-path:none!important}.w>span{transform:none!important}</style></noscript>
+<a class="skip" href="#practices">Skip to the three practices</a>
+<div class="progress" aria-hidden="true"><span data-progress></span></div>
 
-<div class="pf-wipe" aria-hidden="true"><span class="pf-wipe__gold"></span><span class="pf-wipe__black"><img src="/assets/brand/logo-symbol-light.svg" alt="" width="72" height="64"></span></div>
+<nav class="nav" aria-label="Proof of Service">
+<a class="nav__brand" href="/" data-home aria-label="APEX BEE PROOF OF SERVICE — back to the opening">
+<img class="nav__logo" src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="46" height="41">
+<span class="nav__title">APEX BEE <span>PROOF OF SERVICE</span></span></a>
+<span class="nav__current" data-current aria-live="polite">Opening</span>
+<span class="nav__actions">
+<a class="nav__back" href="#practices" data-back hidden>← All services</a>
+<a class="btn btn--gold btn--sm" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Enquire</a></span>
+</nav>
+
+<div class="transition" data-transition aria-hidden="true">
+<img class="transition__img" alt="">
+<span class="transition__scrim"></span>
+<span class="transition__title"></span>
+<span class="transition__rule"></span>
+</div>
 
 <main id="main">
-<div id="pf-collection">
-<section class="pf-hero">
-<div class="pf-hero__strips" aria-hidden="true">
-${PRACTICES.map((p, i) => `<figure class="pf-hero__strip pf-hero__strip--${i + 1}" data-parallax="${(i + 1) * 14}">${img(PRACTICE_IMG[p.key], '', '', i === 0)}<figcaption>${p.num} · ${p.title}</figcaption></figure>`).join('')}
+<div id="collection-view">
+
+<!-- Phase 01: opening -->
+<section class="opening" id="opening">
+<span class="opening__line" aria-hidden="true"></span>
+<div class="opening__strips" aria-hidden="true">
+${PRACTICES.map((p, i) => `<figure class="opening__strip opening__strip--${i + 1}" data-drift="${(i + 1) * 10}">${img(PRACTICE_IMG[p.key], '', '', i === 0)}<figcaption>${p.num} · ${p.title}</figcaption></figure>`).join('')}
 </div>
-<div class="pf-wrap pf-hero__inner">
-<p class="pf-eyebrow pf-eyebrow--gold rv">Apex Bee · Interactive motion experience</p>
-<h1 class="pf-hero__title"><span class="pf-line"><span>PROOF</span></span><span class="pf-line pf-line--outline"><span>OF SERVICE</span></span></h1>
-<p class="pf-hero__lead rv">Eight services. Three practices. One accountable team. Explore what Apex Bee actually does — scene by scene, service by service.</p>
-<p class="pf-hero__rotator rv" aria-hidden="true"><span class="pf-hero__rotator-label">Now showing</span> <strong data-rotator>${esc(SERVICES[0].title)}</strong></p>
-<div class="pf-actions rv"><a class="pf-btn pf-btn--gold" href="#all-services" data-scroll-to="all-services">Explore all eight services ${arrow}</a>
-<a class="pf-btn pf-btn--ghost-light" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Book a consultation</a></div>
-<ol class="pf-hero__index rv">${SERVICES.map(s => `<li><a href="#${s.slug}" data-open="${s.slug}"><span>${num(s)}</span>${esc(s.title)}</a></li>`).join('')}</ol>
+<div class="wrap opening__inner">
+<p class="opening__logo"><img src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="84" height="75"></p>
+<p class="opening__brand">${words('APEX BEE')}</p>
+<h1 class="opening__title"><span class="opening__proof">${words('PROOF')}</span><span class="opening__of">${words('OF SERVICE')}</span></h1>
+<p class="opening__headline">Eight services. Three practices. <em>One accountable team.</em></p>
+<p class="opening__lead">An interactive motion-graphics film of what Apex Bee actually does — directed scene by scene, controlled by you.</p>
+<ol class="opening__practices">${PRACTICES.map(p => `<li><a href="#collection-${p.key}" data-practice-link="${p.key}"><span>${p.num}</span>${esc(p.title)}${arrow}</a></li>`).join('')}</ol>
+<div class="opening__actions">
+<a class="btn btn--gold" href="#practices" data-scroll-to="practices">Enter the film ${arrow}</a>
+<button class="btn btn--ghost-light" type="button" data-skip>Skip intro</button>
 </div>
-<div class="pf-marquee" aria-hidden="true"><div class="pf-marquee__track">${[0, 1].map(dup => `<div class="pf-marquee__group"${dup ? ' aria-hidden="true"' : ''}>${SERVICES.map(s => `<span>${esc(s.title)}</span>`).join('')}</div>`).join('')}</div></div>
+</div>
+<div class="marquee" aria-hidden="true"><div class="marquee__track">${[0, 1].map(dup => `<div class="marquee__group"${dup ? ' aria-hidden="true"' : ''}>${SERVICES.map(s => `<span>${esc(s.title)}</span>`).join('')}</div>`).join('')}</div></div>
 </section>
 
-<div id="all-services">
-${PRACTICES.map(practiceBlock).join('')}
+<!-- Phase 02: practices -->
+<section class="practices" id="practices" aria-labelledby="practices-title">
+<div class="wrap practices__head">
+${eyebrow('Phase 02 — The three practices', true)}
+<h2 class="practices__title" id="practices-title" data-rv="lines">${words('Three chapters. One brand film.')}</h2>
+<span class="practices__thread" aria-hidden="true" data-rv="draw"></span>
 </div>
+${PRACTICES.map(practiceChapter).join('')}
+</section>
 
-<section class="pf-finale"><div class="pf-wrap">
-<p class="pf-eyebrow pf-eyebrow--gold rv">Start here</p>
-<h2 class="pf-finale__title rv">Tell us the goal.<br><em>We reply with honest next steps.</em></h2>
-<p class="pf-lead pf-lead--light rv">Scope and timeline are agreed in writing, with a written quote before work begins — including if a smaller scope serves you better.</p>
-<div class="pf-actions rv"><a class="pf-btn pf-btn--gold" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Book a Consultation ${arrow}</a>
-<a class="pf-btn pf-btn--ghost-light" href="https://www.apex-bee.com.ng/services/">All services, the classic way</a></div>
+<!-- Phase 03: collection -->
+<div id="all-services">${PRACTICES.map(collectionGroup).join('')}</div>
+
+<section class="finale"><div class="wrap">
+${eyebrow('Finale — Start here', true)}
+<h2 class="finale__title" data-rv="lines">${words('Tell us the goal. We reply with honest next steps.')}</h2>
+<p class="finale__lead" data-rv="rise">Scope and timeline are agreed in writing, with a written quote before work begins — including if a smaller scope serves you better.</p>
+<div class="finale__actions" data-rv="rise">
+<a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Book a Consultation ${arrow}</a>
+<a class="btn btn--ghost-light" href="https://www.apex-bee.com.ng/services/">All services, the classic way</a></div>
 </div></section>
 </div>
 
-<div id="pf-scenes">${SERVICES.map(scene).join('')}</div>
+<div id="scenes">${SERVICES.map(scene).join('')}</div>
 </main>
 
-<footer class="pf-footer"><div class="pf-wrap pf-footer__inner">
-<a class="pf-brand pf-brand--footer" href="https://www.apex-bee.com.ng/" aria-label="Apex Bee home"><img class="pf-brand__logo" src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="44" height="39">
-<span class="pf-brand__title">APEX BEE <span>PROOF OF SERVICE</span></span></a>
+<footer class="footer"><div class="wrap footer__inner">
+<a class="nav__brand" href="https://www.apex-bee.com.ng/" aria-label="Apex Bee home">
+<img class="nav__logo" src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="40" height="36">
+<span class="nav__title">APEX BEE <span>PROOF OF SERVICE</span></span></a>
 <nav aria-label="Footer"><a href="https://www.apex-bee.com.ng/">Home</a><a href="https://www.apex-bee.com.ng/services/">Services</a><a href="https://www.apex-bee.com.ng/about/">About</a><a href="https://www.apex-bee.com.ng/contact/">Contact</a>
 <a href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">WhatsApp ${esc(SITE.whatsapp[0].label)}</a></nav>
 <p>© 2026 Apex Bee. All rights reserved.</p>
 </div></footer>
-<p class="pf-sr" role="status" aria-live="polite" data-announcer></p>`;
+<p class="sr" role="status" aria-live="polite" data-announcer></p>`;
 }

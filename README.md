@@ -6,7 +6,7 @@ An interactive motion-graphics experience for **Apex Bee** — eight services ac
 - **02 — Technology & AI:** UI/UX & Product Design · Web & E-commerce Development · Software & Product Engineering · AI Automation & Integration · Messaging & Social Commerce Integration
 - **03 — Content & Media:** Content & Media Production
 
-Selecting a service transitions (gold/black wipe) into a dedicated cinematic presentation: outcome, official description, what the service covers, problems it solves, who it is for, the business case, deliverables, the four-stage process, focused solutions, FAQs, related services and a WhatsApp enquiry CTA.
+Designed as an interactive brand film, not a website (see `DESIGN.md` for the motion system): a cinematic opening sequence, three practice chapters with distinct treatments, a typographic service collection with a sticky image stage, and eight individually art-directed service films. Selecting a service FLIP-expands its image and title into its film — introduction, what it is, coverage, problems → solution, who it is for, business value, deliverables, the four-stage process, solutions, FAQs and a WhatsApp enquiry CTA. Back reverses the move and restores your exact position.
 
 ## Source of truth
 
@@ -26,7 +26,8 @@ Serve `dist/` with any static server. The experience is a single page with hash 
 - `build.mjs` — static build into `dist/`
 - `src/proof.mjs` — the experience markup (collection + eight scenes)
 - `src/data.mjs`, `src/solutions.mjs`, `src/icons.mjs` — official Apex Bee service content and icons
-- `assets/proof.css`, `assets/proof.js` — motion design system and scene engine
+- `DESIGN.md` — the motion-design system: animation language, phases, transitions
+- `assets/proof.css`, `assets/proof.js` — motion design system and film engine
 - `assets/brand/` — original Apex Bee logo artwork (unmodified)
 - `scripts/check.mjs`, `scripts/qa-proof.mjs` — static checks and browser QA
 

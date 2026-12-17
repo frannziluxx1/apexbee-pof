@@ -1,0 +1,57 @@
+# APEX BEE PROOF OF SERVICE — Motion Design System
+
+An interactive brand film, not a website. Cream / deep black / gold.
+Typography is the primary visual element; photography is masked, cropped
+and layered into the compositions; gold is a controlled accent (lines,
+markers, selection states), never the dominant field.
+
+## Animation language
+
+- **Kinetic typography** — headlines split into masked word lines that rise,
+  slide and settle with staggered easing; oversized ghost numerals and
+  outlined words drift at a different speed to the foreground.
+- **Image masking** — photographs reveal through expanding `clip-path`
+  masks (centre, edge, diagonal, arch, letterbox), then zoom slowly inside
+  their masks. Images move independently of their containers (parallax).
+- **Graphic motion** — fine gold rules draw across the frame, editorial
+  annotations and numbering align into place, a connecting line threads the
+  three practices and each four-stage process.
+- **Layered motion** — background type, headline, imagery and labels move
+  at different rates; depth without 3D-template effects.
+- **Scroll-driven motion** — chapters unfold in sequence (mask, lines,
+  rise, slide, draw — never one repeated fade); process lines fill as the
+  visitor progresses. Scrolling is never hijacked.
+- **Interactive motion** — hovering a service title expands its image stage
+  and shifts the composition; selecting a service FLIP-expands its image
+  and title into the service film; Back reverses the move and restores the
+  visitor's exact position in the collection.
+
+## Phases
+
+1. **Opening** — black frame, gold line draws, logo reveals, APEX BEE in
+   kinetic type, PROOF OF SERVICE in outline, photographic strips mask in,
+   the three practices arrive in sequence. Skippable, under three seconds.
+2. **Practices** — three connected chapters, each with its own treatment:
+   typography-led (Strategy), photographic mask expansion (Technology),
+   layered image/text movement (Media). Selecting one travels to its
+   service collection.
+3. **Collection** — oversized service titles as editorial rows with large
+   numerals; a sticky image stage crossfades and expands per service on
+   desktop, masked image banners on mobile. No card grid.
+4. **Service films** — every service is art-directed differently (identity
+   construction, strategic grid, interface frames, browser composition,
+   system layers, workflow path, conversation structure, cinematic
+   letterbox) through chapters: introduction, what it is, coverage,
+   problems → solution, who it is for, business value, deliverables,
+   process, solutions, FAQ, CTA.
+5. **Transitions** — FLIP image/title expansion into a service, reverse
+   move back to the collection, title-anchored moves between services,
+   smooth FAQ height/clip animation.
+
+## Rules
+
+- Content only from the official Apex Bee service pages; nothing invented.
+- Original Apex Bee logo, unmodified. WhatsApp CTA uses the verified number.
+- Transform/opacity/clip-path only; lazy images outside the active scene;
+  `prefers-reduced-motion` disables the film and shows everything settled.
+- Mobile is recomposed vertically, not shrunk; tap replaces hover.

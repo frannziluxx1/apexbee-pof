@@ -1,12 +1,14 @@
-// APEX BEE PROOF OF SERVICE QA: all 8 scenes open correctly, navigation,
-// keyboard, FAQ, deep-link, reduced motion, overflow, errors, geometry.
+// APEX BEE PROOF OF SERVICE QA (redesign): opening, practice chapters,
+// typographic collection + stage, all 8 service films via FLIP transition,
+// back/restore, FAQ single-open, keyboard, deep-link, reduced motion,
+// overflow + console errors at 320/360/375/390/430/768/1024/1280/1440.
 import { mkdirSync, readdirSync, existsSync, readFileSync } from 'node:fs';
 import { extname, dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const WORKING = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOTS = join(WORKING, 'qa-proof'); mkdirSync(SHOTS, { recursive: true });
 let pw; const npx = join(process.env.HOME, '.npm/_npx');
 for (const d of readdirSync(npx)) { try { pw = createRequire(join(npx, d, 'package.json'))('playwright-core'); break; } catch {} }
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const browser = await pw.chromium.launch({ executablePath: '/opt/hatch/bin/hatch-chromium-sandbox', args: ['--no-sandbox'] });
 async function ctx(opts = {}) {
   const c = await browser.newContext(opts);
@@ -14,153 +16,149 @@ async function ctx(opts = {}) {
     let p = new URL(r.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
     const f = join(WORKING, 'dist', p);
     if (existsSync(f)) r.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });
-    else r.fulfill({ status: 404, contentType: 'text/html', body: readFileSync(join(WORKING, 'dist', '404.html')) });
+    else r.fulfill({ status: 404, body: 'not found' });
   });
   await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  // Service photography lives on the official site; serve the same files locally in QA.
   await c.route('https://www.apex-bee.com.ng/assets/img/**', r => {
     const f = join(WORKING, '..', 'apex-bee-rebuild', 'working', 'dist', 'assets', 'img', new URL(r.request().url()).pathname.split('/').pop());
     if (existsSync(f)) r.fulfill({ status: 200, contentType: 'image/jpeg', body: readFileSync(f) }); else r.abort();
   });
   return c;
 }
-const R = { measure: {}, errors: [], failures: [] };
+const R = { failures: [], errors: [], measure: {} };
 const fail = m => R.failures.push(m);
 const SLUGS = ['brand-strategy-identity','business-growth-consulting','ui-ux-product-design','web-ecommerce-development','software-product-engineering','ai-automation-integration','messaging-social-commerce','content-media-production'];
+const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const w of [320, 390, 768, 1280]) {
+/* overflow + opening at all nine widths */
+for (const w of [320, 360, 375, 390, 430, 768, 1024, 1280, 1440]) {
   const c = await ctx({ viewport: { width: w, height: w < 768 ? 844 : 900 }, hasTouch: w < 768, isMobile: w < 768 });
   const page = await c.newPage();
   page.on('pageerror', e => R.errors.push(w + ': ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/fonts|Failed to load resource/.test(m.text())) R.errors.push(w + ' console: ' + m.text()); });
-  let bytes = 0, reqs = 0;
-  page.on('response', async r => { try { const b = await r.body(); bytes += b.length; reqs++; } catch {} });
   await page.goto('http://apex.test/', { waitUntil: 'load' });
-  await page.waitForTimeout(1100);
-  const m = await page.evaluate(() => {
-    const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
-    const rect = el => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
-    return {
-      title: document.title, h1: q('h1')?.textContent.trim().replace(/\s+/g, ' '),
-      overflow: document.documentElement.scrollWidth - innerWidth,
-      header: rect(q('.pf-header')), logo: rect(q('.pf-brand__logo')),
-      brandTitle: q('.pf-brand__title').textContent.trim(),
-      practices: qa('[data-practice-section]').map(s => s.getAttribute('data-practice-section')),
-      selectors: qa('.pf-select').map(a => a.getAttribute('data-open')),
-      heroTitle: rect(q('.pf-hero__title')),
-      scenesHidden: qa('[data-scene]').every(s => s.hidden),
-      brokenImgs: qa('img').filter(i => i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map(i => i.getAttribute('src'))
-    };
-  });
-  m.initialBytes = bytes; m.initialReqs = reqs;
-  R.measure[w] = m;
-  if (m.overflow !== 0) fail(w + ': overflow ' + m.overflow);
-  if (m.selectors.join() !== SLUGS.join()) fail(w + ': selectors ' + m.selectors.join());
-  if (m.practices.join() !== 'strategy,technology,media') fail(w + ': practices ' + m.practices.join());
-  if (!m.scenesHidden) fail(w + ': scenes not hidden initially');
-  if (m.brokenImgs.length) fail(w + ': broken images ' + m.brokenImgs.join(','));
-  if (m.logo.h < 34) fail(w + ': logo too small ' + JSON.stringify(m.logo));
-  await page.screenshot({ path: join(SHOTS, `collection-${w}.png`) });
-
-  // Open every service from its selector, verify scene content, go back.
-  for (const slug of SLUGS) {
-    await page.evaluate(s => document.querySelector(`.pf-select[data-open="${s}"]`).scrollIntoView({ block: 'center' }), slug);
-    await page.waitForTimeout(250);
-    await page.click(`.pf-select[data-open="${slug}"]`);
-    await page.waitForTimeout(1050);
-    const s = await page.evaluate(slug => {
-      const el = document.querySelector(`[data-scene="${slug}"]`);
-      const vis = el && !el.hidden && el.getBoundingClientRect().height > 0;
-      return {
-        vis, hash: location.hash,
-        title: el?.querySelector('.pf-scene__title')?.textContent.trim().replace(/\s+/g, ' '),
-        blocks: el ? el.querySelectorAll('.pf-block').length : 0,
-        deliverables: el ? el.querySelectorAll('.pf-deliverables li').length : 0,
-        process: el ? el.querySelectorAll('.pf-process li').length : 0,
-        faqs: el ? el.querySelectorAll('.pf-faq').length : 0,
-        imgs: el ? el.querySelectorAll('img').length : 0,
-        wa: el ? [...el.querySelectorAll('a')].filter(a => a.href.includes('wa.me/2348106821963')).length : 0,
-        overflow: document.documentElement.scrollWidth - innerWidth,
-        collectionHidden: document.getElementById('pf-collection').hidden
-      };
-    }, slug);
-    if (!s.vis || !s.collectionHidden) fail(`${w}/${slug}: scene not shown ${JSON.stringify(s)}`);
-    if (s.hash !== '#' + slug) fail(`${w}/${slug}: hash ${s.hash}`);
-    if (s.blocks < 5 || s.deliverables < 4 || s.process !== 4 || s.faqs < 2 || s.imgs < 3 || s.wa < 2)
-      fail(`${w}/${slug}: thin scene ${JSON.stringify(s)}`);
-    if (s.overflow !== 0) fail(`${w}/${slug}: overflow ${s.overflow}`);
-    if (w === 390 || w === 1280) await page.screenshot({ path: join(SHOTS, `scene-${slug}-${w}.png`) });
-    // FAQ toggle on first scene only (per width)
-    if (slug === SLUGS[0]) {
-      await page.evaluate(() => document.querySelector('[data-scene]:not([hidden]) .pf-faq summary').scrollIntoView({ block: 'center' }));
-      await page.click('[data-scene]:not([hidden]) .pf-faq summary');
-      await page.waitForTimeout(200);
-      const open = await page.evaluate(() => document.querySelector('[data-scene]:not([hidden]) .pf-faq').open);
-      if (!open) fail(w + ': FAQ did not open');
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.click('[data-scene]:not([hidden]) .pf-back');
-    await page.waitForTimeout(1050);
-    const backOk = await page.evaluate(() => !document.getElementById('pf-collection').hidden &&
-      [...document.querySelectorAll('[data-scene]')].every(s => s.hidden));
-    if (!backOk) fail(`${w}/${slug}: back failed`);
-  }
-
-  // Practice nav, prev/next, keyboard, deep link (desktop + phone only for speed)
-  if (w === 390 || w === 1280) {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    if (w === 1280) {
-      await page.click('[data-practice-link="technology"]');
-      await page.waitForTimeout(900);
-      const y = await page.evaluate(() => document.getElementById('practice-technology').getBoundingClientRect().top);
-      if (Math.abs(y) > 140) fail(w + ': practice nav landed at ' + Math.round(y));
-    }
-    await page.goto('http://apex.test/#ai-automation-integration', { waitUntil: 'load' });
-    await page.waitForTimeout(700);
-    let cur = await page.evaluate(() => document.querySelector('[data-scene]:not([hidden])')?.getAttribute('data-scene'));
-    if (cur !== 'ai-automation-integration') fail(w + ': deep link opened ' + cur);
-    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1050);
-    cur = await page.evaluate(() => document.querySelector('[data-scene]:not([hidden])')?.getAttribute('data-scene'));
-    if (cur !== 'messaging-social-commerce') fail(w + ': ArrowRight -> ' + cur);
-    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(1050);
-    cur = await page.evaluate(() => document.querySelector('[data-scene]:not([hidden])')?.getAttribute('data-scene'));
-    if (cur !== 'ai-automation-integration') fail(w + ': ArrowLeft -> ' + cur);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1050);
-    const escOk = await page.evaluate(() => !document.getElementById('pf-collection').hidden);
-    if (!escOk) fail(w + ': Escape did not return to collection');
-    // Related + next buttons
-    await page.evaluate(() => document.querySelector('.pf-select[data-open="web-ecommerce-development"]').scrollIntoView({ block: 'center' }));
-    await page.click('.pf-select[data-open="web-ecommerce-development"]'); await page.waitForTimeout(1050);
-    await page.evaluate(() => document.querySelector('[data-scene]:not([hidden]) .pf-related__item').scrollIntoView({ block: 'center' }));
-    await page.click('[data-scene]:not([hidden]) .pf-related__item'); await page.waitForTimeout(1050);
-    cur = await page.evaluate(() => document.querySelector('[data-scene]:not([hidden])')?.getAttribute('data-scene'));
-    if (!cur || cur === 'web-ecommerce-development') fail(w + ': related nav -> ' + cur);
-    await page.screenshot({ path: join(SHOTS, `related-${w}.png`) });
-  }
+  await page.waitForTimeout(w === 1280 || w === 390 ? 2700 : 700);
+  const ov = await overflow(page);
+  if (ov > 0) fail(`${w}px opening overflow ${ov}px`);
+  const rows = await page.locator('[data-row]').count();
+  if (rows !== 8) fail(`${w}px rows=${rows}`);
+  if (w === 1280 || w === 390) await page.screenshot({ path: join(SHOTS, `opening-${w}.png`) });
   await c.close();
 }
 
-// Reduced motion: content visible, no wipe trap
+/* full flow at 390 + 1280 */
+for (const w of [390, 1280]) {
+  const c = await ctx({ viewport: { width: w, height: w < 768 ? 844 : 900 }, hasTouch: w < 768, isMobile: w < 768 });
+  const page = await c.newPage();
+  page.on('pageerror', e => R.errors.push(w + ': ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts|Failed to load/.test(m.text())) R.errors.push(w + ' console: ' + m.text()); });
+  await page.goto('http://apex.test/', { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  // practice chapter -> collection
+  await page.locator('.chapter--technology').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+  if (w === 1280) await page.screenshot({ path: join(SHOTS, 'practice-technology-1280.png') });
+  await page.locator('.chapter--technology').click();
+  await page.waitForTimeout(1300);
+  const collTop = await page.evaluate(() => document.getElementById('collection-technology').getBoundingClientRect().top);
+  if (Math.abs(collTop) > 240) fail(`${w}px practice click did not reach collection (top=${collTop})`);
+  if (w === 1280) await page.screenshot({ path: join(SHOTS, 'collection-technology-1280.png') });
+  // stage crossfade on hover (desktop)
+  if (w === 1280) {
+    await page.locator('[data-row="ai-automation-integration"]').hover();
+    await page.waitForTimeout(700);
+    const on = await page.locator('[data-stage-img="ai-automation-integration"].is-on').count();
+    if (on !== 1) fail('stage did not crossfade to AI image on hover');
+    await page.screenshot({ path: join(SHOTS, 'collection-hover-1280.png') });
+  }
+  // every film via its row, then back with position restored
+  for (const slug of SLUGS) {
+    const row = page.locator(`[data-row="${slug}"]`);
+    await row.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    const beforeY = await page.evaluate(() => window.scrollY);
+    await row.click();
+    await page.waitForTimeout(2100);
+    const state = await page.evaluate(s => {
+      const scene = document.querySelector(`[data-scene="${s}"]`);
+      return {
+        visible: !!scene && !scene.hidden,
+        collectionHidden: document.getElementById('collection-view').hidden,
+        hash: location.hash, scrollY: window.scrollY,
+        chapters: scene ? scene.querySelectorAll('.chap').length : 0,
+        process: scene ? scene.querySelectorAll('.process__steps li').length : 0,
+        faqs: scene ? scene.querySelectorAll('.faq').length : 0,
+        wa: scene ? scene.querySelectorAll('a[href*="wa.me/2348106821963"]').length : 0,
+        titleVisible: scene ? getComputedStyle(scene.querySelector('.film__title .w > span')).transform : ''
+      };
+    }, slug);
+    if (!state.visible || !state.collectionHidden) fail(`${w}px ${slug} film not shown`);
+    if (state.hash !== '#' + slug) fail(`${w}px ${slug} hash=${state.hash}`);
+    if (state.scrollY !== 0) fail(`${w}px ${slug} scrollY=${state.scrollY}`);
+    if (state.chapters < 8) fail(`${w}px ${slug} chapters=${state.chapters}`);
+    if (state.process !== 4) fail(`${w}px ${slug} process=${state.process}`);
+    if (state.faqs < 2) fail(`${w}px ${slug} faqs=${state.faqs}`);
+    if (state.wa < 2) fail(`${w}px ${slug} wa links=${state.wa}`);
+    const ov = await overflow(page);
+    if (ov > 0) fail(`${w}px ${slug} overflow ${ov}px`);
+    if (w === 1280 && ['brand-strategy-identity','ui-ux-product-design','ai-automation-integration','content-media-production'].includes(slug))
+      await page.screenshot({ path: join(SHOTS, `film-${slug}-1280.png`) });
+    if (w === 390 && slug === 'content-media-production')
+      await page.screenshot({ path: join(SHOTS, 'film-content-390.png') });
+    // scroll through chapters so reveals fire, check none stuck invisible
+    await page.evaluate(async () => {
+      const h = document.documentElement.scrollHeight;
+      for (let y = 0; y < h; y += innerHeight * 0.7) { scrollTo({top:y,behavior:'instant'}); await new Promise(r => setTimeout(r, 130)); }
+      scrollTo({top:h,behavior:'instant'}); await new Promise(r => setTimeout(r, 500));
+    });
+    const stuck = await page.evaluate(s => {
+      const scene = document.querySelector(`[data-scene="${s}"]`);
+      return [...scene.querySelectorAll('[data-rv="rise"],[data-rv="slide"]')].filter(el => getComputedStyle(el).opacity === '0').length;
+    }, slug);
+    if (stuck > 0) fail(`${w}px ${slug} ${stuck} reveals stuck invisible`);
+    // back, position restored
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+    await page.locator(`[data-scene="${slug}"] [data-back]`).first().click();
+    await page.waitForTimeout(1900);
+    const back = await page.evaluate(() => ({ y: window.scrollY, coll: !document.getElementById('collection-view').hidden }));
+    if (!back.coll) fail(`${w}px ${slug} back did not restore collection`);
+    if (Math.abs(back.y - beforeY) > 320) fail(`${w}px ${slug} back position y=${back.y} before=${beforeY}`);
+  }
+  // FAQ single-open + keyboard + deep link
+  await page.goto('http://apex.test/#ai-automation-integration', { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+  const deep = await page.evaluate(() => !document.querySelector('[data-scene="ai-automation-integration"]').hidden);
+  if (!deep) fail(`${w}px deep link did not open AI film`);
+  const faqs = page.locator('[data-scene="ai-automation-integration"] .faq summary');
+  await faqs.nth(0).scrollIntoViewIfNeeded(); await faqs.nth(0).click(); await page.waitForTimeout(650);
+  await faqs.nth(1).click(); await page.waitForTimeout(650);
+  const openCount = await page.locator('[data-scene="ai-automation-integration"] .faq[open]').count();
+  if (openCount !== 1) fail(`${w}px FAQ open count=${openCount} (expected 1)`);
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(2100);
+  if (await page.evaluate(() => location.hash) !== '#messaging-social-commerce') fail(`${w}px ArrowRight failed`);
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(2100);
+  if (await page.evaluate(() => location.hash) !== '#ai-automation-integration') fail(`${w}px ArrowLeft failed`);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(1900);
+  if (await page.evaluate(() => document.getElementById('collection-view').hidden)) fail(`${w}px Escape did not return`);
+  await c.close();
+}
+
+/* reduced motion */
 {
   const c = await ctx({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await c.newPage();
   page.on('pageerror', e => R.errors.push('reduced: ' + e.message));
-  await page.goto('http://apex.test/', { waitUntil: 'load' });
-  await page.waitForTimeout(500);
-  await page.click('.pf-select[data-open="content-media-production"]');
-  await page.waitForTimeout(400);
-  const s = await page.evaluate(() => ({
-    cur: document.querySelector('[data-scene]:not([hidden])')?.getAttribute('data-scene'),
-    hiddenRv: [...document.querySelectorAll('[data-scene]:not([hidden]) .rv')].filter(el => getComputedStyle(el).opacity === '0').length
-  }));
-  R.measure.reduced = s;
-  if (s.cur !== 'content-media-production') fail('reduced motion open -> ' + s.cur);
-  if (s.hiddenRv) fail('reduced motion: ' + s.hiddenRv + ' elements left invisible');
+  await page.goto('http://apex.test/#content-media-production', { waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  const st = await page.evaluate(() => {
+    const scene = document.querySelector('[data-scene="content-media-production"]');
+    return { visible: !scene.hidden, stuck: [...scene.querySelectorAll('[data-rv]')].filter(el => getComputedStyle(el).opacity === '0').length };
+  });
+  if (!st.visible || st.stuck > 0) fail(`reduced motion: visible=${st.visible} stuck=${st.stuck}`);
   await page.screenshot({ path: join(SHOTS, 'reduced-390.png') });
   await c.close();
 }
 
-console.log(JSON.stringify(R, null, 1));
-console.log(R.failures.length || R.errors.length ? 'FAIL' : 'PASS');
 await browser.close();
+console.log(JSON.stringify(R, null, 1));
+console.log(R.failures.length || R.errors.length ? 'QA FAIL' : 'QA PASS');
 process.exit(R.failures.length || R.errors.length ? 1 : 0);

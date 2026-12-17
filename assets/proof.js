@@ -1,186 +1,287 @@
-/* APEX BEE PROOF OF SERVICE — scene engine.
-   Collection <-> service scenes with a wipe transition, hash deep-links,
-   keyboard navigation, scroll reveals, parallax and a progress rail. */
+/* APEX BEE PROOF OF SERVICE — film engine.
+   FLIP image/title transitions into each service film, reverse move back
+   to the collection (position restored), hash deep-links, keyboard
+   navigation, scroll-chapter reveals, layered drift, sticky stage
+   crossfades, process line fill and a progress rail. */
 (function () {
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var collection = document.getElementById('pf-collection');
+  var collectionView = document.getElementById('collection-view');
   var scenes = Array.prototype.slice.call(document.querySelectorAll('[data-scene]'));
-  var wipe = document.querySelector('.pf-wipe');
-  var announcer = document.querySelector('[data-announcer]');
-  var progress = document.querySelector('[data-progress]');
   var slugs = scenes.map(function (s) { return s.getAttribute('data-scene'); });
   var current = null;
+  var savedScroll = 0;
+  var savedPractice = null;
   var transitioning = false;
-  var lastTrigger = null;
+  var announcer = document.querySelector('[data-announcer]');
+  var currentLabel = document.querySelector('[data-current]');
+  var navBack = document.querySelector('.nav__back');
+  var overlay = document.querySelector('[data-transition]');
+  var overlayImg = overlay.querySelector('.transition__img');
+  var overlayTitle = overlay.querySelector('.transition__title');
 
-  function sceneEl(slug) { return scenes[slugs.indexOf(slug)] || null; }
-  function announce(text) { if (announcer) announcer.textContent = text; }
+  function sceneEl(slug) { return document.querySelector('[data-scene="' + slug + '"]'); }
+  function titleOf(slug) {
+    var el = document.getElementById('scene-' + slug + '-title');
+    return el ? el.textContent.replace(/\s+/g, ' ').trim() : slug;
+  }
+  function announce(msg) { if (announcer) announcer.textContent = msg; }
 
-  /* ---- scroll reveals (re-armed whenever a scene opens) ---- */
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+  /* ---------- reveals ---------- */
+  var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
+  }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
   function armReveals(root) {
-    var els = (root || document).querySelectorAll('.rv:not(.is-in)');
-    if (!io || reduced) { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
-    els.forEach(function (el) { io.observe(el); });
+    root.querySelectorAll('[data-rv]:not(.in)').forEach(function (el) { io.observe(el); });
   }
+  armReveals(document);
 
-  /* ---- view switching ---- */
-  function showCollection(practiceKey) {
-    scenes.forEach(function (s) { s.hidden = true; s.classList.remove('is-active'); });
-    collection.hidden = false;
-    current = null;
-    document.title = 'APEX BEE PROOF OF SERVICE | Apex Bee';
-    var target = practiceKey ? document.getElementById('practice-' + practiceKey)
-      : document.getElementById('all-services');
-    if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    else window.scrollTo({top:0,behavior:'instant'});
-    armReveals(collection);
-    announce('Showing all eight Apex Bee services.');
-  }
+  /* ---------- view switching ---------- */
   function showScene(slug, focus) {
-    var el = sceneEl(slug);
-    if (!el) return false;
-    collection.hidden = true;
-    scenes.forEach(function (s) { s.hidden = s !== el; s.classList.toggle('is-active', s === el); });
+    scenes.forEach(function (s) {
+      var on = s.getAttribute('data-scene') === slug;
+      s.hidden = !on;
+      s.classList.toggle('is-live', on);
+    });
+    collectionView.hidden = true;
     current = slug;
-    var title = el.querySelector('.pf-scene__title');
-    document.title = (title ? title.textContent.trim().replace(/\s+/g, ' ') : slug) + ' — APEX BEE PROOF OF SERVICE';
-    window.scrollTo({top:0,behavior:'instant'});
-    // Re-run entrance animations for this scene.
-    el.querySelectorAll('.rv').forEach(function (n) { n.classList.remove('is-in'); });
-    armReveals(el);
-    if (focus !== false && title) title.focus({ preventScroll: true });
-    announce('Now showing ' + (title ? title.textContent.trim().replace(/\s+/g, ' ') : slug) + '.');
-    return true;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (navBack) navBack.hidden = false;
+    if (currentLabel) currentLabel.textContent = titleOf(slug);
+    announce(titleOf(slug) + ' film opened.');
+    armReveals(sceneEl(slug));
+    if (focus) {
+      var h = document.getElementById('scene-' + slug + '-title');
+      if (h) h.focus({ preventScroll: true });
+    }
+    onScroll();
   }
-  function transition(fn) {
-    if (reduced || !wipe || transitioning) { fn(); return; }
-    transitioning = true;
-    wipe.classList.remove('is-out');
-    wipe.classList.add('is-in');
-    setTimeout(function () {
-      fn();
-      wipe.classList.remove('is-in');
-      wipe.classList.add('is-out');
-      setTimeout(function () { wipe.classList.remove('is-out'); transitioning = false; }, 480);
-    }, 430);
-  }
-  function open(slug, push) {
-    if (slugs.indexOf(slug) === -1) return;
-    if (push !== false && location.hash !== '#' + slug) history.pushState(null, '', '#' + slug);
-    transition(function () { showScene(slug); });
-  }
-  function back(practiceKey, push) {
-    if (push !== false) history.pushState(null, '', practiceKey ? '#practice-' + practiceKey : '#all-services');
-    if (current) transition(function () { showCollection(practiceKey); });
-    else showCollection(practiceKey);
-    if (lastTrigger && !practiceKey) { try { lastTrigger.focus({ preventScroll: true }); } catch (e) {} }
+  function showCollection(restore) {
+    scenes.forEach(function (s) { s.hidden = true; s.classList.remove('is-live'); });
+    collectionView.hidden = false;
+    current = null;
+    if (navBack) navBack.hidden = true;
+    if (currentLabel) currentLabel.textContent = 'All eight services';
+    announce('Back to all eight services.');
+    armReveals(collectionView);
+    if (restore && savedScroll) window.scrollTo({ top: savedScroll, behavior: 'instant' });
+    else if (savedPractice) {
+      var target = document.getElementById('collection-' + savedPractice);
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+    }
+    onScroll();
   }
 
+  /* ---------- FLIP transition into a film ---------- */
+  function sourceImage(slug, trigger) {
+    if (trigger) {
+      var rowImg = trigger.querySelector('.row__img img');
+      if (rowImg && rowImg.getBoundingClientRect().height > 0) return rowImg;
+    }
+    var stage = document.querySelector('[data-stage-img="' + slug + '"] img');
+    if (stage && stage.getBoundingClientRect().height > 0 && window.innerWidth > 820) return stage;
+    return null;
+  }
+  function openFilm(slug, trigger, push) {
+    if (transitioning || current === slug) return;
+    if (!current) {
+      savedScroll = window.scrollY;
+      var row = document.querySelector('[data-row="' + slug + '"]');
+      var section = row && row.closest('[data-practice-section]');
+      savedPractice = section ? section.getAttribute('data-practice-section') : savedPractice;
+    }
+    if (push !== false) history.pushState({ slug: slug }, '', '#' + slug);
+    if (reduced) { showScene(slug, true); return; }
+    transitioning = true;
+    var src = sourceImage(slug, trigger);
+    var hero = sceneEl(slug).querySelector('.film__open-img');
+    overlayImg.src = hero ? hero.src : (src ? src.src : '');
+    overlayTitle.textContent = titleOf(slug);
+    overlay.classList.remove('is-leaving');
+    var rect = src ? src.getBoundingClientRect()
+      : { top: window.innerHeight * 0.32, left: window.innerWidth * 0.18, width: window.innerWidth * 0.64, height: window.innerHeight * 0.36 };
+    overlayImg.style.top = rect.top + 'px';
+    overlayImg.style.left = rect.left + 'px';
+    overlayImg.style.width = rect.width + 'px';
+    overlayImg.style.height = rect.height + 'px';
+    overlay.classList.add('is-on');
+    var anim = overlayImg.animate([
+      { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '18px' },
+      { top: '0px', left: '0px', width: window.innerWidth + 'px', height: window.innerHeight + 'px', borderRadius: '0px' }
+    ], { duration: 780, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    setTimeout(function () { showScene(slug, false); }, 560);
+    anim.onfinish = function () {
+      setTimeout(function () {
+        overlay.classList.add('is-leaving');
+        setTimeout(function () {
+          overlay.classList.remove('is-on', 'is-leaving');
+          transitioning = false;
+          var h = document.getElementById('scene-' + slug + '-title');
+          if (h) h.focus({ preventScroll: true });
+        }, 780);
+      }, 260);
+    };
+  }
+
+  /* ---------- reverse transition back ---------- */
+  function closeFilm(push) {
+    if (transitioning || !current) return;
+    if (push !== false) history.pushState({}, '', savedPractice ? '#collection-' + savedPractice : '#practices');
+    if (reduced) { showCollection(true); return; }
+    transitioning = true;
+    var hero = sceneEl(current).querySelector('.film__open-img');
+    overlayImg.src = hero ? hero.src : '';
+    overlayTitle.textContent = 'All eight services';
+    overlayImg.style.top = '0px'; overlayImg.style.left = '0px';
+    overlayImg.style.width = window.innerWidth + 'px';
+    overlayImg.style.height = window.innerHeight + 'px';
+    overlay.classList.remove('is-leaving');
+    overlay.classList.add('is-on');
+    setTimeout(function () { showCollection(true); }, 420);
+    setTimeout(function () {
+      overlay.classList.add('is-leaving');
+      setTimeout(function () {
+        overlay.classList.remove('is-on', 'is-leaving');
+        transitioning = false;
+      }, 780);
+    }, 620);
+  }
+
+  /* ---------- clicks ---------- */
   document.addEventListener('click', function (ev) {
-    var openLink = ev.target.closest('[data-open]');
-    if (openLink) { ev.preventDefault(); lastTrigger = openLink; open(openLink.getAttribute('data-open')); return; }
-    var practiceLink = ev.target.closest('[data-practice-link]');
-    if (practiceLink) { ev.preventDefault(); back(practiceLink.getAttribute('data-practice-link')); return; }
-    var backLink = ev.target.closest('[data-back]');
-    if (backLink) { ev.preventDefault(); back(null); return; }
+    var open = ev.target.closest('[data-open]');
+    if (open) { ev.preventDefault(); openFilm(open.getAttribute('data-open'), open); return; }
+    var back = ev.target.closest('[data-back]');
+    if (back && current) { ev.preventDefault(); closeFilm(); return; }
+    var practice = ev.target.closest('[data-practice-link]');
+    if (practice && !current) {
+      ev.preventDefault();
+      savedPractice = practice.getAttribute('data-practice-link');
+      history.pushState({}, '', '#collection-' + savedPractice);
+      var target = document.getElementById('collection-' + savedPractice);
+      if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      return;
+    }
     var home = ev.target.closest('[data-home]');
     if (home) {
       ev.preventDefault();
-      history.pushState(null, '', location.pathname);
-      if (current) transition(function () { showCollection(null); window.scrollTo({top:0,behavior:'instant'}); });
+      if (current) { savedScroll = 0; savedPractice = null; closeFilm(false); history.pushState({}, '', location.pathname); }
       else window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       return;
     }
-    var scrollTo = ev.target.closest('[data-scroll-to]');
-    if (scrollTo) {
-      ev.preventDefault();
-      var t = document.getElementById(scrollTo.getAttribute('data-scroll-to'));
-      if (t) t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    if (ev.target.closest('[data-skip]')) {
+      var p = document.getElementById('practices');
+      if (p) p.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     }
   });
 
-  function routeFromHash() {
-    var hash = location.hash.replace('#', '');
-    if (slugs.indexOf(hash) !== -1) { if (current !== hash) transition(function () { showScene(hash); }); }
-    else if (hash.indexOf('practice-') === 0) { if (current) transition(function () { showCollection(hash.slice(9)); }); else showCollection(hash.slice(9)); }
-    else if (hash === 'all-services') { if (current) transition(function () { showCollection(null); }); }
-    else if (current) transition(function () { showCollection(null); window.scrollTo({top:0,behavior:'instant'}); });
-  }
-  window.addEventListener('popstate', routeFromHash);
-  window.addEventListener('hashchange', routeFromHash);
-
-  document.addEventListener('keydown', function (ev) {
-    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.key === 'Escape' && current) { back(null); return; }
-    if (!current) return;
-    var idx = slugs.indexOf(current);
-    if (ev.key === 'ArrowRight') open(slugs[(idx + 1) % slugs.length]);
-    if (ev.key === 'ArrowLeft') open(slugs[(idx + slugs.length - 1) % slugs.length]);
+  /* ---------- sticky stage crossfade ---------- */
+  document.querySelectorAll('[data-row]').forEach(function (row) {
+    function activate() {
+      var slug = row.getAttribute('data-row');
+      var section = row.closest('[data-practice-section]');
+      if (!section) return;
+      section.querySelectorAll('[data-row]').forEach(function (r) { r.classList.toggle('is-active', r === row); });
+      section.querySelectorAll('[data-stage-img]').forEach(function (f) {
+        f.classList.toggle('is-on', f.getAttribute('data-stage-img') === slug);
+      });
+    }
+    row.addEventListener('mouseenter', activate);
+    row.addEventListener('focus', activate);
   });
 
-  /* ---- hero rotator ---- */
-  var rotator = document.querySelector('[data-rotator]');
-  if (rotator && !reduced) {
-    var names = Array.prototype.map.call(document.querySelectorAll('.pf-hero__index a'), function (a) {
-      return a.textContent.replace(/^\d+\s*/, '').trim();
+  /* ---------- FAQ: one open, smooth height ---------- */
+  document.querySelectorAll('.faq').forEach(function (faq) {
+    faq.addEventListener('toggle', function () {
+      if (!faq.open) return;
+      var scene = faq.closest('[data-scene]');
+      if (scene) scene.querySelectorAll('.faq[open]').forEach(function (other) {
+        if (other !== faq) other.open = false;
+      });
+      var body = faq.querySelector('.faq__body');
+      if (body && !reduced) {
+        body.animate(
+          [{ height: '0px', opacity: 0 }, { height: body.scrollHeight + 'px', opacity: 1 }],
+          { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }
+        );
+      }
     });
-    var ri = 0;
-    setInterval(function () {
-      if (current || document.hidden || !names.length) return;
-      ri = (ri + 1) % names.length;
-      rotator.textContent = names[ri];
-      rotator.classList.remove('is-swap');
-      void rotator.offsetWidth;
-      rotator.classList.add('is-swap');
-    }, 2600);
-  }
+  });
 
-  /* ---- progress rail + parallax + practice spy ---- */
-  var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
-  var sceneImgs = Array.prototype.slice.call(document.querySelectorAll('.pf-scene__img'));
-  var practiceLinks = Array.prototype.slice.call(document.querySelectorAll('[data-practice-link]'));
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function (ev) {
+    if (!current || transitioning) return;
+    var idx = slugs.indexOf(current);
+    if (ev.key === 'Escape') closeFilm();
+    else if (ev.key === 'ArrowRight') openFilm(slugs[(idx + 1) % slugs.length], null);
+    else if (ev.key === 'ArrowLeft') openFilm(slugs[(idx + slugs.length - 1) % slugs.length], null);
+  });
+
+  /* ---------- history / deep links ---------- */
+  window.addEventListener('popstate', function () {
+    var hash = location.hash.replace('#', '');
+    if (slugs.indexOf(hash) !== -1 && hash !== current) openFilm(hash, null, false);
+    else if (current) closeFilm(false);
+  });
+
+  /* ---------- scroll: progress, drift, process, spy ---------- */
+  var progress = document.querySelector('[data-progress]');
   var ticking = false;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
       ticking = false;
+      document.querySelectorAll('[data-rv]:not(.in)').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.height && r.top < window.innerHeight * 0.94 && r.bottom > 0) { el.classList.add('in'); io.unobserve(el); }
+      });
       var max = document.documentElement.scrollHeight - window.innerHeight;
       if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
-      if (reduced) return;
-      parallaxEls.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        var amt = parseFloat(el.getAttribute('data-parallax')) || 12;
-        el.style.transform = 'translateY(' + ((r.top / window.innerHeight - 0.5) * amt * -1).toFixed(1) + 'px)';
-      });
-      sceneImgs.forEach(function (img) {
-        var scene = img.closest('[data-scene]');
-        if (!scene || scene.hidden) return;
-        var y = Math.min(window.scrollY, window.innerHeight);
-        img.style.transform = 'translateY(' + (y * 0.14).toFixed(1) + 'px) scale(1.04)';
-      });
-      if (!current) {
-        var activeKey = null;
-        document.querySelectorAll('[data-practice-section]').forEach(function (sec) {
-          if (sec.getBoundingClientRect().top <= window.innerHeight * 0.45) activeKey = sec.getAttribute('data-practice-section');
+      if (!reduced) {
+        document.querySelectorAll('[data-drift]').forEach(function (el) {
+          if (el.offsetParent === null && !el.closest('.opening')) return;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          var amt = parseFloat(el.getAttribute('data-drift')) || 14;
+          el.style.transform = 'translateY(' + (((r.top + r.height / 2) / window.innerHeight - 0.5) * amt * -1).toFixed(1) + 'px)';
         });
-        practiceLinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-practice-link') === activeKey); });
+      }
+      document.querySelectorAll('[data-process]').forEach(function (proc) {
+        if (proc.offsetParent === null) return;
+        var r = proc.getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - r.top) / Math.max(1, r.height)));
+        var fill = proc.querySelector('[data-process-fill]');
+        if (fill) fill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+      });
+      if (!current && currentLabel) {
+        var label = 'Opening';
+        document.querySelectorAll('[data-practice-section]').forEach(function (sec) {
+          if (sec.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+            label = sec.querySelector('.eyebrow').textContent.replace(/^Practice /, '');
+          }
+        });
+        var practices = document.getElementById('practices');
+        if (practices && practices.getBoundingClientRect().top <= window.innerHeight * 0.45 &&
+            document.querySelector('[data-practice-section]').getBoundingClientRect().top > window.innerHeight * 0.45) {
+          label = 'The three practices';
+        }
+        currentLabel.textContent = label;
       }
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  /* ---- initial route ---- */
-  armReveals(collection);
+  /* ---------- initial route ---------- */
   var initial = location.hash.replace('#', '');
   if (slugs.indexOf(initial) !== -1) showScene(initial, false);
+  else if (initial.indexOf('collection-') === 0) {
+    savedPractice = initial.replace('collection-', '');
+    var target = document.getElementById(initial);
+    if (target) setTimeout(function () { target.scrollIntoView({ behavior: 'instant' }); }, 30);
+  }
   onScroll();
 })();
