@@ -1,0 +1,1 @@
+{"description":"APEX BEE PROOF OF SERVICE — interactive motion-graphics experience of Apex Bee's eight services across three practices.","name":"apex-bee-pof","private":true,"scripts":{"build":"node build.mjs","check":"node scripts/check.mjs","qa":"node scripts/qa-proof.mjs"},"type":"module","version":"1.0.0"}
