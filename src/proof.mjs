@@ -10,16 +10,21 @@ import { PRACTICES, SERVICES, SERVICE_OUTCOMES, PRACTICE_DETAIL } from './data.m
 import { SOLUTIONS } from './solutions.mjs';
 
 const IMG = {
-  'brand-strategy-identity': ['branding.jpg', 'strategy.jpg', 'about-2.jpg'],
-  'business-growth-consulting': ['consulting.jpg', 'strategy.jpg', 'process.jpg'],
+  'brand-strategy-identity': ['branding.jpg', 'about-2.jpg', 'article-1.jpg'],
+  'business-growth-consulting': ['consulting.jpg', 'strategy.jpg', 'pricing.jpg'],
   'ui-ux-product-design': ['uiux.jpg', 'about-3.jpg', 'hero-4.jpg'],
-  'web-ecommerce-development': ['webdev.jpg', 'hero-2.jpg', 'whatsapp-commerce.jpg'],
-  'software-product-engineering': ['software.jpg', 'hero-3.jpg', 'process.jpg'],
-  'ai-automation-integration': ['ai.jpg', 'software.jpg', 'contact.jpg'],
-  'messaging-social-commerce': ['whatsapp-commerce.jpg', 'contact.jpg', 'webdev.jpg'],
-  'content-media-production': ['media-production.jpg', 'about-1.jpg', 'article-3.jpg']
+  'web-ecommerce-development': ['webdev.jpg', 'hero-2.jpg', 'insights.jpg'],
+  'software-product-engineering': ['software.jpg', 'process.jpg', 'why-us.jpg'],
+  'ai-automation-integration': ['ai.jpg', 'hero-3.jpg', 'article-2.jpg'],
+  'messaging-social-commerce': ['whatsapp-commerce.jpg', 'contact.jpg', 'article-3.jpg'],
+  'content-media-production': ['media-production.jpg', 'about-1.jpg', 'about-wide.jpg']
 };
 const PRACTICE_IMG = { strategy: 'branding.jpg', technology: 'software.jpg', media: 'media-production.jpg' };
+const PRACTICE_COPY = {
+  strategy: { line: 'Build a brand with direction.', support: 'From strategic thinking to distinctive identity, we help businesses establish a clear position and a stronger foundation for growth.' },
+  technology: { line: 'Make technology work harder.', support: 'We design and build digital products, software and intelligent systems that connect business needs with practical technology.' },
+  media: { line: 'Create work worth noticing.', support: 'We bring ideas to life through visual storytelling, content and media production.' }
+};
 const IMG_BASE = 'https://www.apex-bee.com.ng/assets/img/';
 
 // Per-service graphic motif: designed shapes, never fake UI or claims.
@@ -86,7 +91,8 @@ aria-label="Explore ${esc(p.title)} services">
 <span class="chapter__num" aria-hidden="true">${p.num}</span>
 <span class="chapter__body"><span class="chapter__kicker">Practice ${p.num}</span>
 <span class="chapter__title" data-rv="lines">${words(p.title)}</span>
-<span class="chapter__outcome">${esc(d.outcome)}</span>
+<span class="chapter__outcome">${esc(PRACTICE_COPY[p.key].line)}</span>
+<span class="chapter__support">${esc(PRACTICE_COPY[p.key].support)}</span>
 <span class="chapter__services">${svcs.map(s => `<span>${num(s)} ${esc(s.title)}</span>`).join('')}</span>
 <span class="chapter__go">Explore the practice ${arrow}</span></span></a>`;
   };
@@ -127,7 +133,7 @@ ${eyebrow(`${p.num} · ${p.title} — Service ${num(s)} of 08`, true)}
 <div><dt>Timeline</dt><dd>${esc(s.timeline)}</dd></div>
 <div><dt>Quote</dt><dd>Confirmed in writing after scoping</dd></div>
 <div><dt>Engagement</dt><dd>Scope agreed in writing</dd></div></dl></div>
-<figure class="chap__figure" data-rv="mask">${img(midImg, s.title + ' at Apex Bee')}<figcaption>${num(s)} / 08 — ${esc(s.title)}</figcaption></figure>
+<figure class="chap__figure" data-rv="mask">${img(midImg, s.title + ' at Apex Bee')}<figcaption>${num(s)} / 08 — ${esc(s.title)}</figcaption>${img(endImg, s.title + ' — Apex Bee', 'chap__figure-second')}</figure>
 </div></section>
 
 <!-- Chapter C: what it covers -->
@@ -238,15 +244,16 @@ ${related.length ? `<p class="eyebrow eyebrow--gold">Often combined with</p>
 <!-- Phase 01: opening -->
 <section class="opening" id="opening">
 <span class="opening__line" aria-hidden="true"></span>
-<figure class="opening__photo" data-rv="mask">${img('strategy.jpg', 'Strategy session at Apex Bee', '', true)}</figure>
+<figure class="opening__photo" data-rv="mask">${img('hero-main.jpg', 'Apex Bee creative and technology team at work', '', true)}</figure>
 <div class="wrap opening__inner">
-<p class="opening__logo"><img src="/assets/brand/logo-symbol-light.svg" alt="Apex Bee" width="84" height="75"></p>
-<p class="opening__brand">${words('APEX BEE')}</p>
 <span class="opening__rule" aria-hidden="true"></span>
-<h1 class="opening__title"><span class="opening__proof">${words('PROOF')}</span><span class="opening__of">${words('OF SERVICE')}</span></h1>
-<p class="opening__headline">Eight services. Three practices. <em>One accountable team.</em></p>
-<p class="opening__lead">An interactive motion-graphics film of what Apex Bee actually does — directed scene by scene, controlled by you.</p>
-<ol class="opening__practices">${PRACTICES.map(p => `<li><a href="#collection-${p.key}" data-practice-link="${p.key}"><span>${p.num}</span>${esc(p.title)}${arrow}</a></li>`).join('')}</ol>
+<p class="opening__eyebrow">APEX BEE / CREATIVE &amp; TECHNOLOGY</p>
+<h1 class="opening__title"><span class="opening__line-mask"><span>Ideas into</span></span><span class="opening__line-mask"><span>identity.</span></span><span class="opening__line-mask"><span>Strategy into</span></span><span class="opening__line-mask"><span>impact.</span></span></h1>
+<p class="opening__lead">We bring strategy, technology and creative production together to help businesses build stronger brands, better digital experiences and meaningful connections.</p>
+<p class="opening__instruction">EXPLORE OUR CAPABILITIES</p>
+</div>
+<div class="opening__bottom">
+<ol class="opening__practices">${PRACTICES.map(p => `<li><a href="#collection-${p.key}" data-practice-link="${p.key}"><span>${p.num} —</span>${esc(p.title.toUpperCase())}</a></li>`).join('')}</ol>
 <div class="opening__actions">
 <a class="btn btn--gold" href="#practices" data-scroll-to="practices">Enter the film ${arrow}</a>
 <button class="btn btn--ghost-light" type="button" data-skip>Skip intro</button>
@@ -269,12 +276,12 @@ ${PRACTICES.map(practiceChapter).join('')}
 <div id="all-services">${PRACTICES.map(collectionGroup).join('')}</div>
 
 <section class="finale"><div class="wrap">
-${eyebrow('Finale — Start here', true)}
-<h2 class="finale__title" data-rv="lines">${words('Tell us the goal. We reply with honest next steps.')}</h2>
-<p class="finale__lead" data-rv="rise">Scope and timeline are agreed in writing, with a written quote before work begins — including if a smaller scope serves you better.</p>
+${eyebrow('STRATEGY. TECHNOLOGY. CREATIVE.', true)}
+<h2 class="finale__title" data-rv="lines">${words("LET'S BUILD WHAT'S NEXT.")}</h2>
+<p class="finale__lead" data-rv="rise">Have something in mind? Let's talk about what your business needs and how Apex Bee can help move it forward.</p>
 <div class="finale__actions" data-rv="rise">
-<a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to book a consultation.')}" target="_blank" rel="noopener">Book a Consultation ${arrow}</a>
-<a class="btn btn--ghost-light" href="https://www.apex-bee.com.ng/services/">All services, the classic way</a></div>
+<a class="btn btn--gold" href="${wa('Hello Apex Bee, I would like to start a conversation about my business.')}" target="_blank" rel="noopener">START A CONVERSATION ${arrow}</a></div>
+<p class="finale__small">STRATEGY. TECHNOLOGY. CREATIVE.</p>
 </div></section>
 </div>
 

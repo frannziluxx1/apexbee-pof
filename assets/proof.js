@@ -220,7 +220,7 @@
       var body = faq.querySelector('.faq__body');
       var anim = body.animate(
         [{ height: body.scrollHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
-        { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }
+        { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
       );
       anim.onfinish = function () { faq.open = false; };
     });
@@ -234,7 +234,7 @@
       if (body && !reduced) {
         body.animate(
           [{ height: '0px', opacity: 0 }, { height: body.scrollHeight + 'px', opacity: 1 }],
-          { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }
+          { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
         );
       }
     });
@@ -280,7 +280,7 @@
         var r = proc.getBoundingClientRect();
         var p = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - r.top) / Math.max(1, r.height)));
         var fill = proc.querySelector('[data-process-fill]');
-        if (fill) fill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+        if (fill) fill.style.transform = (window.innerWidth <= 820 ? 'scaleY(' : 'scaleX(') + p.toFixed(3) + ')';
         var steps = proc.querySelectorAll('.process__steps li');
         steps.forEach(function (li, i) {
           li.classList.toggle('is-active', p >= (i + 0.35) / steps.length);

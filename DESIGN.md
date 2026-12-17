@@ -74,3 +74,21 @@ collection reveal, FLIP service expansion with reverse Back, sequential
 process activation, smooth FAQ. No constant floating, spinning,
 bouncing, particles, excessive parallax or scroll hijacking.
 Reduced motion shows everything settled; mobile uses shorter distances.
+
+## Complete specification rebuild (17 Dec 2026)
+
+Exact palette: cream #F5F1E8, secondary #EAE4D8, black #101010,
+secondary black #191919, gold #B69A62, muted #77736B / #AAA69D.
+Cormorant Garamond display, Manrope sans, IBM Plex Mono labels.
+Type: hero 112/.92, practice 76/.98, service 88/.95, section 64/1.05,
+supporting 32/1.2, body 17/1.75; tablet/mobile scales per spec.
+Spacing 80/40/22 padding, 112/80/64 sections, header 76/64.
+Approved opening copy: "Ideas into identity. Strategy into impact."
+Practice lines: Build a brand with direction / Make technology work
+harder / Create work worth noticing (Technology chapter black).
+Final CTA: LET'S BUILD WHAT'S NEXT / START A CONVERSATION.
+Motion: gold line 650ms, headline lines 45px/650ms/110ms stagger,
+photo clip 900ms scale 1.08-1, collection 70ms stagger hover 8px/1.035,
+scroll text 24px/600ms, images clip 850ms, FAQ 320ms, scenes 700-850ms.
+Unique photography per service; two-image chapter composition;
+process vertical gold line on mobile.
