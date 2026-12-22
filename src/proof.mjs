@@ -9,6 +9,20 @@
 import { PRACTICES, SERVICES, SERVICE_OUTCOMES, PRACTICE_DETAIL } from './data.mjs';
 import { SOLUTIONS } from './solutions.mjs';
 
+import { readdirSync, existsSync } from 'node:fs';
+const mediaList = (dir, exts) => existsSync(dir) ? readdirSync(dir).filter(f => exts.some(e => f.toLowerCase().endsWith(e))).sort() : [];
+const GRAPHIC_GALLERY = mediaList('assets/media/graphic-design', ['.jpg', '.jpeg', '.png', '.webp']);
+const MOTION_GALLERY = mediaList('assets/media/motion-graphics', ['.mp4', '.webm', '.mov']);
+const galleryChapter = (s) => {
+  if (s.slug !== 'content-media-production' || (!GRAPHIC_GALLERY.length && !MOTION_GALLERY.length)) return '';
+  const imgs = GRAPHIC_GALLERY.map((f, i) => `<figure class="gallery__item" data-rv="rise" style="--i:${i % 6}"><a href="assets/media/graphic-design/${f}" target="_blank" rel="noopener"><img src="assets/media/graphic-design/${f}" alt="Apex Bee graphic design work ${i + 1}" loading="lazy" decoding="async"></a></figure>`).join('');
+  const vids = MOTION_GALLERY.map((f, i) => `<figure class="gallery__item gallery__item--video" data-rv="rise" style="--i:${i % 6}"><video src="assets/media/motion-graphics/${f}" controls preload="metadata" playsinline></video></figure>`).join('');
+  return `<section class="chap chap--gallery"><div class="wrap">
+<p class="eyebrow"><span>Chapter K — Selected work</span></p>
+<h3 class="chap__h" data-rv="lines">Graphic design gallery.</h3>
+<div class="gallery">${imgs}${vids}</div>
+</div></section>`;
+};
 const IMG = {
   'brand-strategy-identity': ['branding.jpg', 'about-2.jpg', 'article-1.jpg'],
   'business-growth-consulting': ['consulting.jpg', 'strategy.jpg', 'pricing.jpg'],
@@ -195,6 +209,7 @@ ${eyebrow('Chapter J — Frequently asked questions')}
 </div></section>
 
 <!-- Chapter K: CTA -->
+${galleryChapter(s)}
 <section class="chap chap--cta"><div class="cta__media" data-rv="mask">${img(endImg, s.title + ' — Apex Bee')}<span class="film__scrim" aria-hidden="true"></span></div>
 <div class="wrap cta__inner">
 ${eyebrow('Chapter K — Start here', true)}

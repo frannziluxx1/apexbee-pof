@@ -34,3 +34,13 @@ Serve `dist/` with any static server. The experience is a single page with hash 
 ## Deploy
 
 Vercel-ready: `vercel.json` builds with `node build.mjs` and serves `dist/`.
+
+## One-page landing (22 Dec 2026)
+
+Approved direction: premium one-page Proof of Service landing.
+`node build.mjs` builds `src/landing.mjs` + `assets/landing.css/js`
+into `dist/`. Galleries use only supplied media in
+`assets/media/graphic-design/` (17 images) and
+`assets/media/motion-graphics/` (7 playable videos + posters;
+`apex-bee-motion-ad.mp4` is corrupt and excluded from the page).
+Previous immersive scene files are retained but not built.
