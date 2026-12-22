@@ -48,7 +48,7 @@ await p.evaluate(() => document.querySelector('#motion-graphics').scrollIntoView
 out.videos = await p.evaluate(() => { const v = [...document.querySelectorAll('.film-card video')]; return v.length + ' ready:' + v.filter(x => x.readyState >= 1).length; });
 out.play = await p.evaluate(async () => { const v = document.querySelector('.film-card video'); v.muted = true; await v.play(); await new Promise(r => setTimeout(r, 1200)); const t = v.currentTime; v.pause(); return t > 0 ? 'playing t=' + t.toFixed(2) : 'not playing'; });
 await p.screenshot({ path: 'qa-motion.png' });
-out.anchors = await p.evaluate(() => ['services', 'graphic-design', 'motion-graphics', 'capabilities', 'contact'].every(id => document.getElementById(id)));
+out.anchors = await p.evaluate(() => ['services', 'graphic-design', 'motion-graphics', 'web-development', 'capabilities', 'contact'].every(id => document.getElementById(id)));
 out.errors = errors;
 console.log(JSON.stringify(out, null, 1));
 await browser.close();

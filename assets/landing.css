@@ -176,3 +176,7 @@ html,body{overflow-x:clip}
 .film-card video{height:auto;max-height:none;background:#000}
 .film-card figcaption{color:var(--muted-light)}
 @media (max-width:820px){.films{columns:1}.film-card{margin-bottom:24px}}
+.films--web{columns:2}
+.films--web .film-card figcaption{color:var(--muted)}
+.web-shot{break-inside:avoid;margin:0 0 32px}
+@media (max-width:820px){.films--web{columns:1}}

@@ -15,6 +15,11 @@ const MOTION = [...MOTION_ORDER.filter(f => MOTION_FOUND.includes(f)), ...MOTION
 const WA = 'https://wa.me/2348106821963?text=' + encodeURIComponent('Hello Apex Bee, I have a project in mind and would like to start a conversation.');
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const poster = (f) => `assets/media/motion-graphics/posters/${f.replace(/\.[^.]+$/, '.jpg')}`;
+const WEB_ORDER = ['8589ae33e29d40e283cd3cf49848fc03.mov','aff966b7-465d-425b-9e1c-e1af8056ff50.mp4','1aa9b4a0-7712-4c00-9dad-b0c00b23ac3b.mp4','filtered-F9A936BB-4B3B-4C42-8CE2-77896131E092.mp4','03f5331d-c36b-46cc-b7cf-8c744fad5087.mp4'];
+const WEB_FOUND = list('assets/media/web-development', ['.mp4', '.webm', '.mov'])
+  .filter(f => !f.includes('(1)')); // exact duplicate of filtered-...E092.mp4, shown once
+const WEB = [...WEB_ORDER.filter(f => WEB_FOUND.includes(f)), ...WEB_FOUND.filter(f => !WEB_ORDER.includes(f))];
+const webPoster = (f) => `assets/media/web-development/posters/${f.replace(/\.[^.]+$/, '.jpg')}`;
 
 export function landingHtml() {
   const heroImg = GRAPHIC.find(f => f.startsWith('IMG_7141')) || GRAPHIC[0];
@@ -31,6 +36,18 @@ export function landingHtml() {
       <video src="assets/media/motion-graphics/${f}" poster="${poster(f)}" controls preload="metadata" playsinline aria-label="Apex Bee motion graphics work ${i + 1}"></video>
       <figcaption>Motion Graphics</figcaption>
     </figure>`).join('');
+  const webItems = WEB.map((f, i) => `
+    <figure class="film-card" data-reveal>
+      <video src="assets/media/web-development/${f}" poster="${webPoster(f)}" controls preload="metadata" playsinline aria-label="Apex Bee web development work ${i + 1}"></video>
+      <figcaption>Web Development</figcaption>
+    </figure>`).join('') + `
+    <figure class="work web-shot" data-reveal>
+      <button class="work__open" type="button" data-web-lightbox aria-label="View web development screenshot larger">
+        <img src="assets/media/web-development/IMG_7010.PNG" alt="Apex Bee web development work — mobile interface" loading="lazy" decoding="async">
+        <span class="work__view">View design</span>
+      </button>
+      <figcaption>Web Development</figcaption>
+    </figure>`;
   const capabilities = SERVICES.map((s, i) => `
     <li data-reveal><a href="https://www.apex-bee.com.ng/services/${s.slug}/" target="_blank" rel="noopener">
       <span class="cap__num">${String(i + 1).padStart(2, '0')}</span>
@@ -59,6 +76,7 @@ export function landingHtml() {
     <a href="#services">Services</a>
     <a href="#graphic-design">Graphic Design</a>
     <a href="#motion-graphics">Motion Graphics</a>
+    <a href="#web-development">Web Development</a>
     <a href="#capabilities">Capabilities</a>
   </nav>
   <a class="btn btn--dark btn--sm" href="#contact">Contact</a>
@@ -104,6 +122,15 @@ export function landingHtml() {
         </div>
         <figure class="service__media"><img src="${poster(MOTION[0])}" alt="Apex Bee motion graphics sample" loading="lazy"></figure>
       </article>
+      <article class="service" data-reveal>
+        <div class="service__copy">
+          <p class="service__num">03</p>
+          <h3>Web Development</h3>
+          <p>Websites and digital experiences designed and built to look premium, load fast and turn visitors into customers.</p>
+          <a class="btn btn--dark" href="#web-development">VIEW OUR WORK ${arrow}</a>
+        </div>
+        <figure class="service__media"><img src="${webPoster(WEB[0])}" alt="Apex Bee web development sample" loading="lazy"></figure>
+      </article>
     </div>
   </section>
 
@@ -122,6 +149,15 @@ export function landingHtml() {
       <h2 class="section-title" data-reveal>Motion,<br>in motion.</h2>
       <p class="section-lead" data-reveal>Actual Apex Bee motion work. Press play to watch each piece.</p>
       <div class="films">${motionItems}</div>
+    </div>
+  </section>
+
+  <section class="gallery-section" id="web-development">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>03 — Web Development</p>
+      <h2 class="section-title" data-reveal>Websites,<br>built to perform.</h2>
+      <p class="section-lead" data-reveal>Actual Apex Bee web work. Press play to walk through each build, or select the screenshot to inspect it larger.</p>
+      <div class="films films--web">${webItems}</div>
     </div>
   </section>
 
@@ -153,6 +189,7 @@ export function landingHtml() {
     <nav class="footer__links" aria-label="Footer">
       <a href="#graphic-design">Graphic Design</a>
       <a href="#motion-graphics">Motion Graphics</a>
+      <a href="#web-development">Web Development</a>
       <a href="${WA}" target="_blank" rel="noopener">WhatsApp +234 810 682 1963</a>
       <a class="footer__official" href="https://www.apex-bee.com.ng/" target="_blank" rel="noopener">Official website — www.apex-bee.com.ng ${arrow}</a>
     </nav>

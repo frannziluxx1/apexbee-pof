@@ -7,7 +7,10 @@ const graphic = readdirSync('dist/assets/media/graphic-design');
 const motion = readdirSync('dist/assets/media/motion-graphics').filter(f => /\.(mp4|mov|webm)$/i.test(f));
 if (graphic.length !== 17) fail.push('graphic count ' + graphic.length);
 if (motion.length !== 8) fail.push('motion count ' + motion.length);
-if ((html.match(/<video/g) || []).length !== 7) fail.push('video elements != 7');
+if ((html.match(/<video/g) || []).length !== 12) fail.push('video elements != 12');
+const web = readdirSync('dist/assets/media/web-development').filter(f => /\.(mp4|mov|webm|png)$/i.test(f));
+if (web.length !== 7) fail.push('web count ' + web.length);
+if (!html.includes('id="web-development"')) fail.push('missing web section');
 for (const f of ['dist/assets/landing.css', 'dist/assets/landing.js', 'dist/assets/brand/logo-symbol.svg'])
   if (!existsSync(f)) fail.push('missing ' + f);
 if (/testimonial|5-star|rated/i.test(html)) fail.push('invented claim content present');

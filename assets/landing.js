@@ -52,3 +52,13 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') show(index - 1);
   if (e.key === 'ArrowRight') show(index + 1);
 });
+
+const webBtn = document.querySelector('[data-web-lightbox]');
+if (webBtn) webBtn.addEventListener('click', () => {
+  lastFocus = webBtn;
+  img.src = 'assets/media/web-development/IMG_7010.PNG';
+  img.alt = 'Apex Bee web development work — mobile interface, enlarged';
+  count.textContent = 'Web Development';
+  box.hidden = false; document.body.style.overflow = 'hidden';
+  box.querySelector('.lightbox__close').focus();
+});
